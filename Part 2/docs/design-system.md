@@ -1,6 +1,6 @@
 # MenuSnap visual system
 
-Implemented in Module 02. This is a static frontend shell; gallery records, search and CRUD remain in later modules.
+Introduced in Module 02 and extended in Module 03. The static frontend now includes a local read-only sample gallery with search, filters and photo details. CRUD and Azure integration remain in later modules.
 
 ## Direction and CW1 alignment
 
@@ -8,7 +8,7 @@ Keep the CW1 restaurant gallery, search, category controls and staff management 
 
 The cream surfaces and terracotta accent retain the original wireframe's warm direction. The restaurant banner, view switch and panel treatment are visual refinements. They do not add a backend service or change the HTML/CSS/JavaScript, Logic Apps, Blob Storage and Cosmos DB architecture.
 
-Spice Garden is explicitly a demo restaurant. The three cards are labelled layout previews, with no fabricated photos or counts. Search and upload submission are disabled until their working modules. Category buttons currently demonstrate selected states and update a preview label; they do not filter actual records.
+Spice Garden is explicitly a fictional demo restaurant. Module 03 replaced the three layout-preview cards with six actual local sample images and accurate fixture counts. Search and categories now work together; the staff upload submission remains disabled. Source credits are available in photo details and the asset provenance file.
 
 ## Source map
 
@@ -22,6 +22,9 @@ Spice Garden is explicitly a demo restaurant. The three cards are labelled layou
 | `frontend/src/components/dialog.js` | Reusable native modal with focus management |
 | `frontend/src/components/notification.js` | Live status notifications |
 | `frontend/src/components/icons.js` | Inline UI icon helper |
+| `frontend/src/components/diner-gallery.js` | Read-only gallery controller, states and detail view |
+| `frontend/src/components/photo-media.js` | Image loading and stable fallback |
+| `frontend/src/styles/gallery.css` | Live gallery cards, search controls, states and full-photo layout |
 
 Paths in this table are relative to `Part 2`.
 
@@ -70,7 +73,7 @@ The gallery container is capped at 1200px. The illustration is decorative and ma
 
 Use `.button--primary` for the main action and `.button--secondary` for secondary actions. Use native `disabled` for unavailable actions. An actual pending operation may set both `aria-busy="true"` and `disabled`; the busy style shows a spinner. A spinner does not represent measurable upload progress.
 
-Use `.form-field` with an explicit `label`/input ID pair. Connect hints/errors with `aria-describedby` and invalid fields with `aria-invalid`. `.photo-card` is a layout primitive; actual card navigation and metadata are implemented in Module 03.
+Use `.form-field` with an explicit `label`/input ID pair. Connect hints/errors with `aria-describedby` and invalid fields with `aria-invalid`. `.photo-card` now contains a labelled heading button whose overlay opens the full card; keyboard focus outlines the card. Metadata is inserted as text. Menu thumbnails and every detail image use containment.
 
 ## Motion and accessibility
 
@@ -78,6 +81,10 @@ Transitions use 160–240ms durations. Dialogs and notifications enter with a sh
 
 The reduced-motion media rule removes transitions and animations and changes smooth scrolling to immediate scrolling. Keyboard focus uses a 3px outline. The page has one main landmark, a skip link and labelled grouped controls.
 
+Dialog close actions and Escape finalise cleanup immediately, including in background tabs. `menusnap:closed` lets the gallery abort pending detail reads and dispose of its transient dialog. Native close events remain a fallback. This prevents late reads from repopulating closed details and avoids delayed scroll unlocking.
+
 ## Asset provenance
 
 `frontend/public/table-setting.svg` is an original decorative SVG illustration created for this project. The icons are original inline SVG paths in `icons.js`. Neither is a restaurant photograph or evidence of uploaded content. No third-party images, fonts, icon libraries or animation libraries were added in Module 02.
+
+Module 03 adds five locally served sample photographs and an original menu document. See [their provenance](../frontend/public/images/demo/README.md). No frontend framework, external font or animation library was introduced.

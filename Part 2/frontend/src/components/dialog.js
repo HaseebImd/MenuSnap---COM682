@@ -14,8 +14,21 @@ export function createDialog({ title, description, content, panel = false }) {
   dialog.querySelector('.dialog__body').append(content);
   document.body.append(dialog);
   let opener;
-  function close() { dialog.close(); }
+  let active = false;
+  // Native close events can wait for rendering in background tabs. Finalise UI closes
+  // synchronously, and retain the native listener for external/native closure paths.
+  function finaliseClose() {
+    if (!active || dialog.open) return;
+    active = false;
+    if (!document.querySelector('dialog:modal')) {
+      document.body.classList.remove('modal-open');
+      if (opener?.isConnected) opener.focus();
+    }
+    dialog.dispatchEvent(new Event('menusnap:closed'));
+  }
+  function close() { if (dialog.open) dialog.close(); finaliseClose(); }
   dialog.querySelector('[data-close]').addEventListener('click', close);
+  dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
   dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab') return;
     const controls = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
@@ -34,19 +47,17 @@ export function createDialog({ title, description, content, panel = false }) {
     const bounds = dialog.getBoundingClientRect();
     if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) close();
   });
-  dialog.addEventListener('close', () => {
-    document.body.classList.remove('modal-open');
-    if (opener?.isConnected) opener.focus();
-  });
+  dialog.addEventListener('close', finaliseClose);
   return {
     element: dialog,
     open(trigger = document.activeElement) {
       if (dialog.open) return;
       opener = trigger;
       dialog.showModal();
+      active = true;
       document.body.classList.add('modal-open');
     },
     close,
-    destroy() { if (dialog.open) close(); dialog.remove(); },
+    destroy() { close(); dialog.remove(); },
   };
 }

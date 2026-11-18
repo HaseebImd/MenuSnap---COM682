@@ -2,7 +2,7 @@
 
 Start with [the complete project plan](docs/00-project-plan.md), then use the numbered [module index](docs/modules/README.md).
 
-Modules 01 and 02 provide the local foundation and responsive visual shell. You can explore category selection, diner/staff previews, notifications and the upload-panel layout. Cards are layout previews; search, actual uploads, gallery records and Azure integration follow in their numbered modules.
+Modules 01–03 provide the local foundation, responsive design and read-only diner gallery. Explore six local sample images, combined search/category filters and full-photo details. Staff upload remains a non-saving panel preview; CRUD and Azure integration follow in later modules.
 
 The [visual system guide](docs/design-system.md) documents styling, reusable components, accessibility behaviour and asset provenance.
 
@@ -44,7 +44,19 @@ The generated `frontend/public/config.json` is ignored by Git. Its default mode 
 
 All frontend configuration is readable by the browser: never add Storage account keys, Cosmos keys or account credentials. Future signed Logic App callback URLs are also exposed when used by a browser, even if their local configuration file is ignored by Git.
 
-The service factory in `frontend/src/services/photo-service.js` defines the shared API surface for later modules. Module 01 creates the mock adapter without requesting gallery data. CRUD methods deliberately report that they are not implemented. Selecting Azure mode fails visibly rather than falling back to mock data.
+The service factory in `frontend/src/services/photo-service.js` defines the shared API surface. The mock adapter now supports restaurant-scoped list/detail reads. Write methods deliberately report that they are not implemented. Selecting Azure mode fails visibly rather than falling back to mock data.
+
+The default restaurant is configured as `rest-demo`; `?restaurant=rest-demo` can select it explicitly. Unknown restaurant IDs display an unavailable state. Search matches all entered words across dish name, caption and tags, ignoring casing and extra whitespace, and combines with the selected category. Clear search preserves the category; Clear filters resets both.
+
+## Specification and tests
+
+Development follows the [specification workflow](docs/specs/README.md), starting with [Module 03 acceptance criteria](docs/specs/03-diner-gallery.spec.md).
+
+```bash
+npm test
+```
+
+Run the [browser acceptance checks](tests/README.md) in a dedicated local Orca tab. They exercise the UI with normal, slow, failed and stale service responses. See the module guide for verification results. The [sample-image credits](frontend/public/images/demo/README.md) document the local assets.
 
 ## Workspace layout
 
@@ -55,8 +67,8 @@ The service factory in `frontend/src/services/photo-service.js` defines the shar
 | `backend/contracts/` | API definitions, Module 05 |
 | `backend/workflows/` | Sanitised Logic App exports, Module 06 |
 | `backend/configuration/` | Azure resource configuration guidance |
-| `scripts/` | Local configuration setup and syntax checks |
-| `tests/` | Verification guidance and future focused tests |
+| `scripts/` | Local configuration setup, syntax checks and browser test runner |
+| `tests/` | Unit tests, browser acceptance checks and verification guidance |
 | `evidence/` | Sanitised coursework evidence |
 
 There is no build/bundle step yet. Azure hosting will serve the frontend files directly, with preparation and deployment covered by later modules.
@@ -66,6 +78,7 @@ There is no build/bundle step yet. Azure hosting will serve the frontend files d
 - “Proceed to first module” starts Module 01.
 - “Proceed to next module” starts the next unfinished module after the current module meets its completion checks.
 - Read the project plan and the selected module before implementing it.
+- Define the selected module's specification and acceptance criteria before coding; implement and verify against them.
 - Complete the selected module and report its validation and any remaining issues, then stop at that module boundary.
 - Update the module index and the selected module's progress notes with actual results. Do not mark planned or mocked behaviour as integrated.
 - If an earlier module needs a small correction to support the selected module, make and record it. Discuss material scope changes before implementing them.

@@ -7,8 +7,9 @@ const root = document.querySelector('#app');
 
 try {
   const config = await loadConfig();
-  createPhotoService(config);
-  renderAppShell(root, { config });
+  const service = createPhotoService(config);
+  const restaurantId = new URL(location.href).searchParams.get('restaurant') ?? config.restaurantId;
+  renderAppShell(root, { config: { ...config, restaurantId }, service });
 } catch (error) {
   renderStartupError(root, error);
 } finally {

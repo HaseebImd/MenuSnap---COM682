@@ -1,12 +1,12 @@
 # Module index and progress
 
-Current phase: Module 02 complete and verified. Awaiting instruction to begin Module 03.
+Current phase: Module 03 complete and verified against its specification. Awaiting instruction to begin Module 04.
 
 | Order | Module | Status | Dependency |
 | --- | --- | --- | --- |
 | 01 | [Project setup](01-project-setup.md) | Complete | Project plan |
 | 02 | [Design system and application shell](02-design-system-and-shell.md) | Complete | 01 |
-| 03 | [Diner gallery](03-diner-gallery.md) | Not started | 02 |
+| 03 | [Diner gallery](03-diner-gallery.md) | Complete | 02 |
 | 04 | [Staff photo management](04-staff-photo-management.md) | Not started | 03 |
 | 05 | [API contracts and workflow design](05-api-contracts-and-workflow-design.md) | Not started | 04 |
 | 06 | [Azure backend](06-azure-backend.md) | Not started | 05 and Azure prerequisites |
@@ -25,4 +25,4 @@ On completion, update this table and the module's progress notes with changed pa
 
 - All eight module guides exist and link from this index.
 - Each guide defines dependencies, work, completion checks and a progress section.
-- Local scaffolding and the visual application shell are complete. Gallery data, CRUD and cloud provisioning remain pending.
+- Local scaffolding, the visual shell and the read-only sample gallery are complete. CRUD and cloud provisioning remain pending.

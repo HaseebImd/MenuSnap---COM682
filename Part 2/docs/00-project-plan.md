@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-Modules 01 and 02 are complete: local scaffolding and the responsive visual application shell have been created and verified. Gallery data, CRUD, cloud resources and deployment remain pending. See the module index for subsequent implementation status.
+Modules 01–03 are complete: local scaffolding, the responsive visual shell and the read-only sample gallery have been implemented and verified. CRUD, cloud resources and deployment remain pending. See the module index and each module's verification notes for status and limitations.
 
 Source: `../../Part 1/MenuSnap_CW1_improved.pptx`, including its wireframe, schema and architecture. The user has authorised a modern visual interpretation and a module-by-module development workflow.
 
@@ -120,6 +120,8 @@ Configure browser API access at the actual API endpoint. Determine Blob read acc
 | 08 | Final verification, deployment preparation and coursework evidence |
 
 Read [the module index](modules/README.md) for status and entry points. Each module ends with validation and a progress update, then waits for the user's instruction to continue.
+
+From Module 03 onward, follow the user's requested [specification-driven workflow](specs/README.md): define observable behaviour and acceptance criteria before coding, implement to the specification, then verify with meaningful automated and browser checks. Record results and limitations against the criteria before marking a module complete.
 
 ## Definition of complete
 
