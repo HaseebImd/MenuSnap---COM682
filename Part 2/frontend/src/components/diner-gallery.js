@@ -39,13 +39,8 @@ export function createDinerGallery(root, { service, restaurantId }) {
   let listGeneration = 0;
   let detailSession;
   let destroyed = false;
-
-  function resetFilters() {
-    category = 'All';
-    search.value = '';
-    render();
-    search.focus();
-  }
+  let staff = false;
+  let actions = {};
 
   function updateControls() {
     clearSearch.hidden = !search.value;
@@ -92,6 +87,16 @@ export function createDinerGallery(root, { service, restaurantId }) {
       const bottom = node('div', 'photo-card__bottom');
       bottom.append(node('span', '', photo.category === 'menu' ? 'The full picture' : 'From the kitchen'), node('span', 'demo-photo-label', 'Sample photo'));
       body.append(bottom);
+      if (staff) {
+        const controls = node('div', 'staff-card-actions');
+        for (const action of ['edit', 'delete']) {
+          const control = node('button', 'button button--secondary', action === 'edit' ? 'Edit photo' : 'Delete photo');
+          control.type = 'button'; control.dataset.staffAction = action;
+          control.addEventListener('click', () => actions[action]?.(photo, control));
+          controls.append(control);
+        }
+        body.append(controls);
+      }
       card.append(media, body);
       fragment.append(card);
     }
@@ -209,6 +214,7 @@ export function createDinerGallery(root, { service, restaurantId }) {
   load();
   return {
     reload: load,
+    setStaff(value, callbacks = actions) { staff = value; actions = callbacks; render(); },
     destroy() {
       destroyed = true;
       lifecycle.abort();

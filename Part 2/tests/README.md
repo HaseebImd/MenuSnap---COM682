@@ -26,3 +26,11 @@ Run at 375px and 1440px viewports for phone and desktop checks. JSON results are
 Specification: [Module 03 G01–G15](../docs/specs/03-diner-gallery.spec.md). Verification details are recorded in the [module guide](../docs/modules/03-diner-gallery.md).
 
 These tests verify the local read-only prototype. They do not establish Azure integration, backend authorisation, production performance or full assistive-technology compliance.
+
+## Staff management
+
+Run the same command with `--staff` for S01–S11 browser checks. Unit tests include scoped mock CRUD, immutable fields, file/metadata validation, failures, aborts and URL disposal. Gallery G15 is now updated by S01 because staff writes are implemented locally in Module 04. All writes remain in-memory.
+
+## Azure adapter offline checks
+
+`npm test` also exercises the Azure adapter with injected fetch responses: signed URL preservation, multipart payloads, metadata allowlisting, scoped responses, status/network failures, cancellation and timeout. These are HTTP contract checks, not evidence of deployed workflows or Azure persistence.

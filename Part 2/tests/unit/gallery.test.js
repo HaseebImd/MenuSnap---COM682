@@ -81,7 +81,3 @@ test('G09: image URL policy allows local and HTTPS images, rejects executable or
   assert.equal(safeImageUrl('https://images.example/a.jpg', base), 'https://images.example/a.jpg');
   for (const url of ['javascript:alert(1)', 'data:image/svg+xml,bad', 'http://external.example/a.jpg', 'https://user:secret@example.com/a', '', null]) assert.equal(safeImageUrl(url, base), null);
 });
-test('G15: write operations remain explicitly unavailable', async () => {
-  const service = createMockPhotoService({ latencyMs: 0 });
-  for (const action of ['uploadPhoto', 'updatePhoto', 'deletePhoto']) await assert.rejects(service[action]({}), /Module 04/);
-});

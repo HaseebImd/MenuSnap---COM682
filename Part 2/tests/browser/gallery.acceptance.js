@@ -153,12 +153,12 @@ export async function runGalleryAcceptance() {
     shellCleanup = renderAppShell(root, { config: { mode: 'mock', restaurantId: 'unknown' }, service: {} });
     assert(root.textContent.includes('Restaurant unavailable') && !root.querySelector('.restaurant-hero'), 'Unknown restaurant mislabelled');
   });
-  await check('G15: staff controls remain a non-saving preview', async () => {
+  await check('G15 updated by S01: staff controls remain explicitly a demo', async () => {
     root = document.createElement('div'); document.body.append(root);
     shellCleanup = renderAppShell(root, { config: { mode: 'mock', restaurantId: 'rest-demo' }, service: createMockPhotoService({ latencyMs: 0 }) });
     root.querySelector('[data-view="staff"]').click(); root.querySelector('[data-upload]').click();
     const panel = document.querySelector('.dialog--panel[open]');
-    assert(panel?.textContent.includes('Nothing is uploaded or saved') && panel.querySelector('.button--primary').disabled, 'Writes look active');
+    assert(panel?.textContent.includes('Staff demo') && panel.querySelector('input[type=file]'), 'Writes look active');
     panel.querySelector('[data-close]').click();
   });
   return { specification: 'docs/specs/03-diner-gallery.spec.md', viewport: { width: innerWidth, height: innerHeight }, checkedAt: new Date().toISOString(), checks: results };

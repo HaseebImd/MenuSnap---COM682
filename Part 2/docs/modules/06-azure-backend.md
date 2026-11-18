@@ -1,14 +1,14 @@
 # Module 06: Azure backend
 
-Status: Not started
+Status: In progress — CW1-aligned workflow plan and secrets-free request collection are prepared; live Azure work awaits access.
 
 ## Goal and dependencies
 
-Implement real Azure persistence and all five backend operations. Requires Module 05, an available Azure subscription, agreed region/resource configuration and appropriate access. Inspect existing resources before creating replacements.
+Implement real Azure persistence and all five backend operations using CW1 as the working baseline. Start with multipart IUPS and the frontend's current 8 MiB upload cap; adjust after Lab 6/CW2 review if needed. Actual resource creation needs an accessible Azure subscription and agreed region/spending/resource configuration. Inspect existing resources before creating replacements. See [Module 06 specification](../specs/06-azure-backend.spec.md) and [Azure prerequisites](../../backend/configuration/azure-prerequisites.md).
 
 ## Work
 
-- Confirm the assessment's permitted services and the project's resource/spending constraints.
+- Confirm the assessment's permitted services, identity requirement and resource/spending constraints.
 - Reuse suitable existing resources where appropriate; otherwise create the agreed Storage, Cosmos DB and Logic Apps resources.
 - Configure the image container and Cosmos metadata container with partition key `/restaurantId`.
 - Decide explicitly how diners receive readable image URLs. Keep write credentials inside backend connections.
@@ -36,7 +36,7 @@ Do not publish the frontend or expose a write-enabled demo publicly as a side ef
 
 ## Progress notes
 
-- Changed paths and Azure resources: Pending.
-- Validation and results: Pending.
-- Open issues: Azure availability and configuration not supplied.
-- Next module: 07, frontend and Azure integration.
+- Changed paths and Azure resources: `docs/specs/06-azure-backend.spec.md`, `backend/configuration/azure-prerequisites.md`, and the provisional Postman collection/setup notes. No Azure resources provisioned.
+- Validation and results: Two independent readiness/scope reviews completed; Postman collection parsed as JSON with five ordered requests and no live callback URLs; Markdown links checked (0 broken). No live Azure tests were run.
+- Open issues: Azure subscription/access, region, budget, existing resources and deployment permissions; Lab 6 may adjust multipart details/8 MiB cap; CW2 may adjust service/security scope. `az`/`func` are absent; Postman CLI shim fails because its Linux binary is missing.
+- Next module: Continue Module 06 after prerequisites; then Module 07, frontend and Azure integration.

@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-Modules 01–03 are complete: local scaffolding, the responsive visual shell and the read-only sample gallery have been implemented and verified. CRUD, cloud resources and deployment remain pending. See the module index and each module's verification notes for status and limitations.
+Modules 01–05 are complete: local scaffolding, the responsive visual shell, sample gallery, local mock CRUD, and CW1-aligned API/workflow contracts are ready. Module 06 is in progress using multipart/form-data and an 8 MiB upload cap as provisional IUPS values; Lab 6/CW2 can refine them via the [change register](change-register.md). Live Azure backend work requires an accessible subscription and resource configuration. See the module index and each module's verification notes for status and limitations.
 
 Source: `../../Part 1/MenuSnap_CW1_improved.pptx`, including its wireframe, schema and architecture. The user has authorised a modern visual interpretation and a module-by-module development workflow.
 

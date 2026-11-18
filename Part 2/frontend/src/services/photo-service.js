@@ -2,13 +2,13 @@ import { createMockPhotoService } from './mock-photo-service.js';
 import { createAzurePhotoService } from './azure-photo-service.js';
 
 /**
- * Adapter surface for upcoming modules:
+ * Shared adapter surface:
  * listPhotos({ restaurantId, category?, search?, signal? }) -> PhotoRecord[]
  * getPhoto({ restaurantId, id, signal? }) -> PhotoRecord
  * uploadPhoto({ restaurantId, file, metadata, signal? }) -> PhotoRecord
  * updatePhoto({ restaurantId, id, metadata, signal? }) -> PhotoRecord
  * deletePhoto({ restaurantId, id, signal? }) -> void
- * Payload encoding and exact backend responses are finalised in Module 05.
+ * Provisional multipart encoding and response contract: backend/contracts/photo-api.md.
  */
 export function createPhotoService(config) {
   if (config.mode === 'mock') return createMockPhotoService();

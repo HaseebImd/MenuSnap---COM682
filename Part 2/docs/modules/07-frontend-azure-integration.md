@@ -1,10 +1,10 @@
 # Module 07: frontend and Azure integration
 
-Status: Not started
+Status: In progress — adapter coding ahead of Azure endpoint availability.
 
 ## Goal and dependencies
 
-Make the locally running frontend work with the real Azure backend. Requires Module 06.
+Make the locally running frontend work with the real Azure backend. Uses the provisional CW1 contract now; live completion requires Module 06.
 
 ## Work
 
@@ -34,7 +34,7 @@ Keep the frontend local until deployment is explicitly requested. Final submissi
 
 ## Progress notes
 
-- Changed paths: Pending.
-- Validation and results: Pending.
-- Open issues: Depends on the actual Azure backend and agreed security scope.
+- Changed paths: Azure service adapter, offline request tests and Module 07 specification.
+- Validation and results: `npm test`: 27/27 passed (six Azure adapter cases); `npm run check`: passed; `git diff --check`: passed. Offline adapter checks cover request construction, multipart/metadata payloads, response scoping, sanitized errors, abort and timeout. Live UI persistence/CORS/Blob tests remain pending Azure access. Two agents independently implemented the adapter and request tests.
+- Open issues: Actual endpoints, CORS, persistence, image access and security scope need live verification. Existing sample/session labels and restaurant branding must be reconciled before using Azure mode as a live demo.
 - Next module: 08, verification and delivery.

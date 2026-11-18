@@ -1,6 +1,6 @@
 # MenuSnap visual system
 
-Introduced in Module 02 and extended in Module 03. The static frontend now includes a local read-only sample gallery with search, filters and photo details. CRUD and Azure integration remain in later modules.
+Introduced in Module 02 and extended in Module 03. The static frontend now includes a local read-only sample gallery with search, filters and photo details. Module 04 adds local staff CRUD; Azure integration remains in later modules.
 
 ## Direction and CW1 alignment
 
@@ -8,7 +8,7 @@ Keep the CW1 restaurant gallery, search, category controls and staff management 
 
 The cream surfaces and terracotta accent retain the original wireframe's warm direction. The restaurant banner, view switch and panel treatment are visual refinements. They do not add a backend service or change the HTML/CSS/JavaScript, Logic Apps, Blob Storage and Cosmos DB architecture.
 
-Spice Garden is explicitly a fictional demo restaurant. Module 03 replaced the three layout-preview cards with six actual local sample images and accurate fixture counts. Search and categories now work together; the staff upload submission remains disabled. Source credits are available in photo details and the asset provenance file.
+Spice Garden is explicitly a fictional demo restaurant. Module 03 replaced the three layout-preview cards with six actual local sample images and accurate fixture counts. Search and categories now work together; staff uploads now operate within the local session. Source credits are available in photo details and the asset provenance file.
 
 ## Source map
 

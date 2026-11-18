@@ -2,7 +2,9 @@
 
 Start with [the complete project plan](docs/00-project-plan.md), then use the numbered [module index](docs/modules/README.md).
 
-Modules 01–03 provide the local foundation, responsive design and read-only diner gallery. Explore six local sample images, combined search/category filters and full-photo details. Staff upload remains a non-saving panel preview; CRUD and Azure integration follow in later modules.
+Open coursework/Azure assumptions and the files to revisit are tracked in the [change register](docs/change-register.md).
+
+Modules 01–04 provide the local foundation, responsive design and read-only diner gallery. Explore six local sample images, combined search/category filters and full-photo details. Staff demo now supports upload, metadata editing and confirmed deletion. Changes live in memory until page reload; Azure integration follows in later modules.
 
 The [visual system guide](docs/design-system.md) documents styling, reusable components, accessibility behaviour and asset provenance.
 
@@ -44,7 +46,7 @@ The generated `frontend/public/config.json` is ignored by Git. Its default mode 
 
 All frontend configuration is readable by the browser: never add Storage account keys, Cosmos keys or account credentials. Future signed Logic App callback URLs are also exposed when used by a browser, even if their local configuration file is ignored by Git.
 
-The service factory in `frontend/src/services/photo-service.js` defines the shared API surface. The mock adapter now supports restaurant-scoped list/detail reads. Write methods deliberately report that they are not implemented. Selecting Azure mode fails visibly rather than falling back to mock data.
+The service factory in `frontend/src/services/photo-service.js` defines the shared API surface. The mock adapter now supports restaurant-scoped list/detail reads. Mock writes update only this service instance. The Azure adapter now sends real fetch requests to configured endpoints; failures never fall back to mock data. Its request behavior is tested offline; live Azure verification remains pending. Keep mock mode for the sample demo until endpoints and mode-specific copy are verified.
 
 The default restaurant is configured as `rest-demo`; `?restaurant=rest-demo` can select it explicitly. Unknown restaurant IDs display an unavailable state. Search matches all entered words across dish name, caption and tags, ignoring casing and extra whitespace, and combines with the selected category. Clear search preserves the category; Clear filters resets both.
 
@@ -85,3 +87,5 @@ There is no build/bundle step yet. Azure hosting will serve the frontend files d
 - Preserve the original CW1 presentation.
 
 The CW2 brief, rubric and lab instructions have not been supplied. This plan follows the available CW1 presentation and must be checked against those documents when received.
+
+Module workflow: every module has a specification and acceptance checks, uses multiple agents for bounded work/review, and avoids unnecessary dependencies. Staff uploads accept decodable JPEG/PNG images up to 8 MiB. Run `npm run test:browser -- --page <id> --staff` for Module 04 acceptance checks.

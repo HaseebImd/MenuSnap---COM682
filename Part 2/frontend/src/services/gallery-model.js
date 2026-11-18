@@ -1,3 +1,4 @@
+export const trustedPhotoUrls = new Set();
 export const categories = Object.freeze(['All', 'Menu', 'Starters', 'Mains', 'Desserts', 'Drinks']);
 const dishCategories = { Starters: 'starter', Mains: 'main', Desserts: 'dessert' };
 
@@ -25,6 +26,7 @@ export function categoryLabel(photo) {
 }
 
 export function safeImageUrl(value, baseUrl) {
+  if (trustedPhotoUrls.has(value)) return value;
   if (typeof value !== 'string' || !value.trim()) return null;
   try {
     const base = new URL(baseUrl);

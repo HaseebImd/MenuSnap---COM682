@@ -8,6 +8,7 @@ const root = document.querySelector('#app');
 try {
   const config = await loadConfig();
   const service = createPhotoService(config);
+  window.addEventListener('pagehide', event => { if (!event.persisted) service.dispose?.(); });
   const restaurantId = new URL(location.href).searchParams.get('restaurant') ?? config.restaurantId;
   renderAppShell(root, { config: { ...config, restaurantId }, service });
 } catch (error) {
