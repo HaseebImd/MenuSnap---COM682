@@ -1,0 +1,74 @@
+# MenuSnap CW2
+
+Start with [the complete project plan](docs/00-project-plan.md), then use the numbered [module index](docs/modules/README.md).
+
+Modules 01 and 02 provide the local foundation and responsive visual shell. You can explore category selection, diner/staff previews, notifications and the upload-panel layout. Cards are layout previews; search, actual uploads, gallery records and Azure integration follow in their numbered modules.
+
+The [visual system guide](docs/design-system.md) documents styling, reusable components, accessibility behaviour and asset provenance.
+
+## Run locally
+
+Prerequisites: Node.js 22 or newer, npm, and Python 3 available as `python3`. Development was checked with Node 24.15.0, npm 11.12.1 and Python 3.14.4. There are no third-party packages to install.
+
+From the project root:
+
+```bash
+cd "Part 2"
+npm run dev
+```
+
+Open <http://127.0.0.1:5173>. Stop the server with Ctrl+C. The server binds to loopback only. If port 5173 is occupied, stop the conflicting process or use the manual command below with another port.
+
+`npm run dev` first creates `frontend/public/config.json` from the safe example if it is missing. It preserves existing settings. The Python server serves only `frontend/`, so backend and project documentation are outside the served root. Refresh the browser after source changes; there is no hot reload.
+
+Manual equivalent:
+
+```bash
+npm run setup
+python3 -m http.server 5173 --bind 127.0.0.1 --directory frontend
+```
+
+If your Python executable is named `python` or `py`, substitute that executable in the manual command. Python is a local static server, not the production backend.
+
+## Check the scaffold
+
+```bash
+npm run check
+```
+
+This checks JavaScript syntax and the example configuration. It is not an end-to-end test or proof of Azure integration. Browser checks and module results are recorded in the module guide.
+
+## Configuration and services
+
+The generated `frontend/public/config.json` is ignored by Git. Its default mode is `mock`, with restaurant `rest-demo` and empty Azure endpoint fields. The example is safe to commit. Reset local settings by removing only the generated config file and running `npm run setup` again.
+
+All frontend configuration is readable by the browser: never add Storage account keys, Cosmos keys or account credentials. Future signed Logic App callback URLs are also exposed when used by a browser, even if their local configuration file is ignored by Git.
+
+The service factory in `frontend/src/services/photo-service.js` defines the shared API surface for later modules. Module 01 creates the mock adapter without requesting gallery data. CRUD methods deliberately report that they are not implemented. Selecting Azure mode fails visibly rather than falling back to mock data.
+
+## Workspace layout
+
+| Path | Responsibility |
+| --- | --- |
+| `frontend/index.html`, `frontend/src/` | Static page, styles, components and service adapters |
+| `frontend/public/` | Public runtime configuration and future static assets |
+| `backend/contracts/` | API definitions, Module 05 |
+| `backend/workflows/` | Sanitised Logic App exports, Module 06 |
+| `backend/configuration/` | Azure resource configuration guidance |
+| `scripts/` | Local configuration setup and syntax checks |
+| `tests/` | Verification guidance and future focused tests |
+| `evidence/` | Sanitised coursework evidence |
+
+There is no build/bundle step yet. Azure hosting will serve the frontend files directly, with preparation and deployment covered by later modules.
+
+## Working agreement
+
+- “Proceed to first module” starts Module 01.
+- “Proceed to next module” starts the next unfinished module after the current module meets its completion checks.
+- Read the project plan and the selected module before implementing it.
+- Complete the selected module and report its validation and any remaining issues, then stop at that module boundary.
+- Update the module index and the selected module's progress notes with actual results. Do not mark planned or mocked behaviour as integrated.
+- If an earlier module needs a small correction to support the selected module, make and record it. Discuss material scope changes before implementing them.
+- Preserve the original CW1 presentation.
+
+The CW2 brief, rubric and lab instructions have not been supplied. This plan follows the available CW1 presentation and must be checked against those documents when received.

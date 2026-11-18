@@ -1,0 +1,13 @@
+{
+  "mode": "mock",
+  "restaurantId": "rest-demo",
+  "azure": {
+    "endpoints": {
+      "upload": "",
+      "list": "",
+      "detail": "",
+      "update": "",
+      "delete": ""
+    }
+  }
+}

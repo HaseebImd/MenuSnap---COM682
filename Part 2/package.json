@@ -1,0 +1,14 @@
+{
+  "name": "menusnap-cw2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MenuSnap static frontend and Azure workflow workspace",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/prepare-config.mjs",
+    "predev": "npm run setup",
+    "dev": "python3 -m http.server 5173 --bind 127.0.0.1 --directory frontend",
+    "check": "node scripts/check.mjs"
+  }
+}
