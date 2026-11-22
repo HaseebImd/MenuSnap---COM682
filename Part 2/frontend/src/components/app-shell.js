@@ -18,7 +18,8 @@ export function renderAppShell(root, { config, service }) {
     root.innerHTML = '<main class="startup-error"><span class="eyebrow">MENUSNAP</span><h1>Restaurant unavailable.</h1><p>This restaurant is not part of the sample gallery.</p><a class="button button--primary" href="?restaurant=rest-demo">Explore Spice Garden</a></main>';
     return () => {};
   }
-  document.title = `${demoRestaurant.name} · MenuSnap`;
+  const mock = config.mode !== 'azure';
+  document.title = mock ? `${demoRestaurant.name} · MenuSnap` : 'Restaurant gallery · MenuSnap';
   const notifier = createNotifier();
   root.innerHTML = `
     <a class="skip-link" href="#gallery">Skip to gallery</a>
@@ -50,8 +51,23 @@ export function renderAppShell(root, { config, service }) {
     </main>
     <footer class="site-footer"><div class="container footer-inner"><span>MenuSnap<span class="heading-dot">.</span> <span class="footer-divider">/</span> A home for every dish.</span><span>Made for independent restaurants <span aria-hidden="true">↗</span></span></div></footer>`;
   root.querySelector('.restaurant-hero').dataset.restaurantId = config.restaurantId;
+  if (!mock) {
+    root.querySelector('.preview-badge').lastChild.textContent = 'Azure gallery';
+    root.querySelector('.restaurant-avatar').textContent = 'ms';
+    const identity = root.querySelector('.restaurant-identity p');
+    identity.textContent = 'Restaurant gallery ';
+    const partition = document.createElement('span');
+    partition.className = 'small-tag';
+    partition.textContent = config.restaurantId;
+    identity.append(partition);
+    root.querySelector('.hero-description').textContent = 'Discover dishes, drinks and menu photos shared by this restaurant.';
+    root.querySelector('[data-staff-toolbar] p').textContent = 'Demo controls · no authentication · changes are saved to Azure';
+    root.querySelector('.gallery-preview-notice p').textContent = 'Photos are loaded from Azure. Successful staff changes are saved and remain after page reload.';
+    root.querySelector('.gallery-summary-actions > span').textContent = 'RESTAURANT PHOTO GALLERY';
+  }
 
   const aboutContent = element(`<div class="info-card">${icon('camera')}<p>Discover dishes before you visit. MenuSnap gives independent restaurants a simple home for their menu and food photography.</p></div><p class="muted">You’re browsing a fictional restaurant with sample photos. Search, filters and photo details work locally; staff changes reset on page reload. Sample captions are illustrative.</p><button type="button" class="button button--primary" data-done>Back to the table ${icon('arrow')}</button>`);
+  if (!mock) aboutContent.querySelector('.muted').textContent = 'Browse restaurant photos stored in Azure. Staff controls are a coursework demo without sign-in; successful changes are saved to the connected backend.';
   const about = createDialog({ title: 'Good food deserves a closer look.', description: 'Meet MenuSnap', content: aboutContent });
   aboutContent.querySelector('[data-done]').addEventListener('click', about.close);
   root.querySelectorAll('[data-about], [data-preview-info]').forEach((button) => button.addEventListener('click', () => about.open(button)));
@@ -63,7 +79,7 @@ export function renderAppShell(root, { config, service }) {
     root.querySelectorAll('[data-view]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
     root.querySelector('[data-staff-toolbar]').hidden = !staff;
     gallery.setStaff(staff, manager);
-    notifier.show(staff ? 'Staff demo enabled. Changes last until reload.' : 'You’re back in diner view.');
+    notifier.show(staff ? mock ? 'Staff demo enabled. Changes last until reload.' : 'Staff demo enabled. Changes are saved to Azure.' : 'You’re back in diner view.');
   }));
   return () => { gallery.destroy(); about.destroy(); manager.destroy(); notifier.destroy(); };
 }

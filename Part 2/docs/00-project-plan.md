@@ -6,7 +6,7 @@ Modules 01–05 are complete: local scaffolding, the responsive visual shell, sa
 
 Source: `../../Part 1/MenuSnap_CW1_improved.pptx`, including its wireframe, schema and architecture. The user has authorised a modern visual interpretation and a module-by-module development workflow.
 
-The CW2 brief and marking rubric, CW1 feedback and Labs 1–6 instructions are missing. The deck's “Labs 1–6 only” restriction describes CW1; whether CW2 has the same restriction is unconfirmed. Validate assessment requirements before cloud provisioning and final submission decisions. Do not invent coursework requirements.
+The CW2 brief and marking rubric were received and reviewed on 19 November 2026; see [requirements review](coursework-requirements.md). Lab 1 and a security lecture were also received; CW1 feedback and Lab 6 remain missing. The deck's “Labs 1–6 only” restriction describes CW1; whether CW2 has the same restriction is unconfirmed. Validate assessment requirements before cloud provisioning and final submission decisions. Do not invent coursework requirements.
 
 ## Product and boundaries
 
@@ -137,7 +137,7 @@ From Module 03 onward, follow the user's requested [specification-driven workflo
 
 ## Information still needed
 
-1. CW2 brief and rubric: required services, deliverables, assessment scope and deadline.
+1. CW2 brief/rubric received: add Git CI/CD, useful advanced lab services and a maximum five-minute walkthrough to delivery. Confirm actual Blackboard deadline.
 2. Lab 6 and relevant lab materials: expected workflow and request formats.
 3. Confirmation of the submitted CW1 version and any tutor feedback.
 4. Before Module 06: Azure subscription availability, region, existing resources and spending constraints. Use secure configuration for access; do not request account passwords in chat.

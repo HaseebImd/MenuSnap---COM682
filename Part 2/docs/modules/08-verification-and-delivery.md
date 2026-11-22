@@ -1,12 +1,15 @@
 # Module 08: verification and delivery
 
-Status: Not started
+Status: In progress — local delivery preparation; live verification pending.
 
 ## Goal and dependencies
 
 Produce a verified, reviewable application and supporting coursework material. Requires Module 07 and the actual CW2 brief/rubric for assessment completion.
 
 ## Work
+
+- Implement and demonstrate Git-based CI/CD, with an actual successful Azure deployment run.
+- Prepare a maximum five-minute walkthrough showing deployed CRUD, Azure resources/endpoints, CI/CD and working advanced features; acknowledge AI contributions as required by the brief.
 
 - Run focused end-to-end checks of the public and staff journeys using real Azure data.
 - Review phone, tablet and desktop rendering, long content, empty states, slow images and error states.
@@ -34,7 +37,7 @@ Do not claim production-grade identity, performance testing or marking complianc
 
 ## Progress notes
 
-- Changed paths and final URL: Pending.
-- Validation and results: Pending.
-- Open issues: CW2 deliverables and deployment instruction pending.
+- Changed paths: frontend packager, packaging tests, GitHub CI artifact workflow, delivery instructions and video outline. No deployed URL.
+- Validation: 30/30 unit tests; syntax/config checks; package generation; 7/7 staff browser checks; injected Azure-mode wording check passed. Hosted CI/CD and live Azure checks have not run. Two agents owned UI copy and packaging/CI; parent reviewed the changes.
+- Open issues: CW2 brief received; Azure access, real workflows, monitoring, live integration and deployment evidence remain pending.
 - Next module: None; report remaining limitations and delivery status.

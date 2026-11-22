@@ -8,6 +8,8 @@ Implement real Azure persistence and all five backend operations using CW1 as th
 
 ## Work
 
+- Add and demonstrate a useful advanced monitoring capability covered in the course labs, as required by the newly received CW2 brief; obtain the relevant lab pattern before choosing extra services.
+
 - Confirm the assessment's permitted services, identity requirement and resource/spending constraints.
 - Reuse suitable existing resources where appropriate; otherwise create the agreed Storage, Cosmos DB and Logic Apps resources.
 - Configure the image container and Cosmos metadata container with partition key `/restaurantId`.

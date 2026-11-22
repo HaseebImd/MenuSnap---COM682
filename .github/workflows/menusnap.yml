@@ -1,0 +1,35 @@
+name: MenuSnap checks and frontend artifact
+
+on:
+  push:
+    paths:
+      - 'Part 2/**'
+      - '.github/workflows/menusnap.yml'
+  pull_request:
+    paths:
+      - 'Part 2/**'
+      - '.github/workflows/menusnap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 'Part 2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run check
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menusnap-frontend-mock
+          path: 'Part 2/dist/'
+          if-no-files-found: error

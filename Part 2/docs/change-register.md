@@ -15,14 +15,20 @@ Living list of assumptions to revisit when the student supplies coursework files
 | CR-09 | `postman` resolves to a command shim but its Linux binary is missing. | Repair the local CLI or import the collection in Postman Desktop when available. | Run the collection after real Logic App endpoints are configured. |
 
 | CR-10 | Adapter appends `id` and `restaurantId` query parameters to complete callback URLs, preserving signatures. | Confirm workflow trigger parameter mapping when Azure is connected. | Azure adapter URL builder, Postman collection, actual workflow triggers. |
-| CR-11 | Current shell and detail copy describe sample data and session-only writes. | Reconcile mode-specific labels and restaurant identity before a live Azure demonstration. | `frontend/src/components/app-shell.js`, `photo-manager.js`, `diner-gallery.js`; browser verification. |
+| CR-11 | Resolved locally: Azure mode now uses generic restaurant identity and persistent-write wording; mock retains sample/session text. | Verify real restaurant identity and copy against the live backend before deployment. | Browser live checks. |
 
 ## Documents to request from the student
 
-- CW2 brief and marking rubric.
+- **Received and reviewed:** CW2 brief and marking rubric; see [requirements review](coursework-requirements.md).
 - Lab 6 instructions or screenshots/sample payload for upload through Logic Apps.
 - Any tutor feedback on CW1 or required architecture changes.
 - Later, secure access to an Azure development subscription plus region, spending limit and any existing resources to reuse. No passwords, access keys or signed callback URLs in chat.
+
+## New evidence received 19 November 2026
+
+CW2 brief/rubric, Security Methodologies lecture PDF and Lab 1 account-creation HTML reviewed. CR-03: core CW1 service baseline confirmed; CW2 additionally calls for Git CI/CD and advanced lab services (20% rubric). CR-04: no explicit login/signup requirement found in the supplied brief; retain the documented CW1 security limitation. CR-01/02 remain provisional: Lab 6 was not supplied. CR-06 remains open: account instructions are not account access.
+
+Add CI/CD and advanced monitoring lab materials to the request list. See [requirements review](coursework-requirements.md) for verified assessment pages and delivery requirements.
 
 ## Module 07 local progress
 
@@ -31,3 +37,7 @@ Azure adapter implemented with fetch, multipart upload, scoped response checks, 
 ## Current implementation boundary
 
 The CW1-aligned contract/workflow draft and local mock application can continue using the provisional values above. Real Azure provisioning and live CRUD/browser checks remain pending an authenticated Azure environment. Update each register row as the assumption is confirmed or replaced, then update its listed files and tests.
+
+## Delivery preparation progress
+
+Safe frontend packager, three isolation/config tests and GitHub Actions check/test/package workflow added. All 30 unit tests and syntax checks pass; seven staff browser checks and an injected Azure-mode copy check pass. `npm run package` produces ignored `dist/` with safe mock config. Hosted CI has not run; Azure CD, Logic Apps implementation, monitoring and live verification remain pending. Video outline is in `evidence/video-outline.md`.

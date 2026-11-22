@@ -25,6 +25,7 @@ function statePanel(title, description, actionLabel, action) {
 }
 
 export function createDinerGallery(root, { service, restaurantId }) {
+  const mock = service.mode !== 'azure';
   const grid = root.querySelector('[data-photo-grid]');
   const summary = root.querySelector('[data-gallery-status]');
   const search = root.querySelector('[data-gallery-search]');
@@ -85,7 +86,7 @@ export function createDinerGallery(root, { service, restaurantId }) {
       heading.append(button);
       body.append(heading, node('p', 'photo-caption', photo.caption || 'A little inspiration from the kitchen.'));
       const bottom = node('div', 'photo-card__bottom');
-      bottom.append(node('span', '', photo.category === 'menu' ? 'The full picture' : 'From the kitchen'), node('span', 'demo-photo-label', 'Sample photo'));
+      bottom.append(node('span', '', photo.category === 'menu' ? 'The full picture' : 'From the kitchen'), node('span', 'demo-photo-label', mock ? 'Sample photo' : 'Photo'));
       body.append(bottom);
       if (staff) {
         const controls = node('div', 'staff-card-actions');
@@ -172,14 +173,14 @@ export function createDinerGallery(root, { service, restaurantId }) {
         if (destroyed || controller.signal.aborted || generation !== session.generation || !dialog.element.open) return;
         if (!photo || photo.id !== id || photo.restaurantId !== restaurantId) throw new Error('Invalid detail response');
         dialog.element.querySelector('h2').textContent = photo.dishName || 'Untitled photo';
-        dialog.element.querySelector('.dialog__description').textContent = `${categoryLabel(photo)} · Sample gallery`;
+        dialog.element.querySelector('.dialog__description').textContent = `${categoryLabel(photo)} · ${mock ? 'Sample gallery' : 'Restaurant gallery'}`;
         const caption = node('p', 'detail-caption', photo.caption || 'A little inspiration from the kitchen.');
         const tags = node('ul', 'photo-tags');
         tags.setAttribute('aria-label', 'Photo tags');
         for (const tag of Array.isArray(photo.tags) ? photo.tags : []) tags.append(node('li', '', String(tag)));
         const credit = node('p', 'photo-credit');
         if (photo.credit) {
-          credit.append(document.createTextNode(`Photo: ${photo.credit.author || 'Contributor'} · ${photo.credit.provider || 'Sample asset'}`));
+          credit.append(document.createTextNode(`Photo: ${photo.credit.author || 'Contributor'} · ${photo.credit.provider || (mock ? 'Sample asset' : 'Photo contributor')}`));
           const sourceUrl = safeImageUrl(photo.credit.url, document.baseURI);
           if (sourceUrl) {
             const source = node('a', '', 'View source');
@@ -195,7 +196,7 @@ export function createDinerGallery(root, { service, restaurantId }) {
           full.setAttribute('aria-label', 'Open full-size image in a new tab');
           actions.append(full);
         }
-        content.replaceChildren(createPhotoMedia(photo, { detail: true }), caption, tags, credit, node('p', 'field-hint', 'Illustrative sample content. Ask restaurant staff about ingredients and allergens.'), actions);
+        content.replaceChildren(createPhotoMedia(photo, { detail: true }), caption, tags, credit, node('p', 'field-hint', mock ? 'Illustrative sample content. Ask restaurant staff about ingredients and allergens.' : 'Ask restaurant staff about ingredients and allergens.'), actions);
       } catch (error) {
         if (destroyed || controller.signal.aborted || generation !== session.generation || !dialog.element.open) return;
         dialog.element.querySelector('.dialog__description').textContent = 'Photo unavailable';

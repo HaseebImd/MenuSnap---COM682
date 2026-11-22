@@ -11,7 +11,7 @@ Current phase: Modules 01–05 complete. Module 06 is in progress on the CW1 bas
 | 05 | [API contracts and workflow design](05-api-contracts-and-workflow-design.md) | Complete | 04; revisit provisional upload details through the change register |
 | 06 | [Azure backend](06-azure-backend.md) | In progress | CW1-aligned draft; Azure access needed for implementation; Lab 6 needed to finish IUPS |
 | 07 | [Frontend and Azure integration](07-frontend-azure-integration.md) | In progress | Offline adapter coding; live checks depend on 06 |
-| 08 | [Verification and delivery](08-verification-and-delivery.md) | Not started | 07 and CW2 requirements |
+| 08 | [Verification and delivery](08-verification-and-delivery.md) | In progress | Local package/CI prepared; live Azure evidence pending |
 
 ## Execution rules
 

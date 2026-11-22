@@ -89,3 +89,7 @@ There is no build/bundle step yet. Azure hosting will serve the frontend files d
 The CW2 brief, rubric and lab instructions have not been supplied. This plan follows the available CW1 presentation and must be checked against those documents when received.
 
 Module workflow: every module has a specification and acceptance checks, uses multiple agents for bounded work/review, and avoids unnecessary dependencies. Staff uploads accept decodable JPEG/PNG images up to 8 MiB. Run `npm run test:browser -- --page <id> --staff` for Module 04 acceptance checks.
+
+## Package and CI
+
+Run `npm run package` to generate `dist/` with safe mock configuration. Developer runtime configuration is excluded. See [delivery instructions](backend/configuration/delivery.md) for explicit config packaging and pending Azure CD setup. GitHub Actions is configured to check/test/package on pushes and pull requests; no hosted run or cloud deployment has been verified yet.
