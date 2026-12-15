@@ -1,5 +1,7 @@
 # Editable Word documentation
 
+For the final PDFs, runnable source ZIP and setup instructions for another computer, open [final deliverable/README.md](final%20deliverable/README.md). The [AI handover](final%20deliverable/AI-HANDOVER.md) explains how Claude or Codex should help run the existing project.
+
 The README/setup guide is [../README.md](../README.md). The five supporting documents are editable Word files, suitable for later PDF export:
 
 1. [Architecture and Azure resources](02-Architecture-and-Azure-Resources.docx)
