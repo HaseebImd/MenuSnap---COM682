@@ -1,0 +1,107 @@
+name: MenuSnap CI and Azure deployment
+
+on:
+  push:
+    paths:
+      - 'Part 2/**'
+      - '.github/workflows/menusnap.yml'
+  pull_request:
+    paths:
+      - 'Part 2/**'
+      - '.github/workflows/menusnap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 'Part 2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run check
+      - name: Validate backend workflow definitions
+        run: python3 backend/scripts/prepare-workflow-update.py
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menusnap-frontend-mock
+          path: 'Part 2/dist/'
+          if-no-files-found: error
+
+  deploy:
+    needs: frontend
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: menusnap-azure-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: 'Part 2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build with private Azure configuration
+        env:
+          MENUSNAP_AZURE_CONFIG: ${{ secrets.MENUSNAP_AZURE_CONFIG }}
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFile } from 'node:fs/promises';
+          import { validateConfig } from './frontend/src/config.js';
+          import { packageFrontend } from './scripts/package-frontend.mjs';
+          let config;
+          try {
+            config = validateConfig(JSON.parse(process.env.MENUSNAP_AZURE_CONFIG || '{}'));
+          } catch {
+            throw new Error('Set MENUSNAP_AZURE_CONFIG to the complete Azure frontend configuration.');
+          }
+          if (config.mode !== 'azure') throw new Error('Deployment requires Azure mode.');
+          const configPath = `${process.env.RUNNER_TEMP}/menusnap-azure-config.json`;
+          await writeFile(configPath, JSON.stringify(config), { mode: 0o600 });
+          await packageFrontend({ configPath });
+          console.log('Azure frontend built; sensitive configuration is not uploaded as an artifact.');
+          JS
+      - name: Upload website to Azure Storage
+        env:
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+        run: |
+          python3 - <<'PY'
+          import os
+          parts = dict(part.split('=', 1) for part in os.environ.get('AZURE_STORAGE_CONNECTION_STRING', '').split(';') if '=' in part)
+          if parts.get('AccountName') != 'menusnapcw2hamza01' or not parts.get('AccountKey'):
+              raise SystemExit('Set AZURE_STORAGE_CONNECTION_STRING for menusnapcw2hamza01 before deployment.')
+          PY
+          az storage blob upload-batch \
+            --destination '$web' \
+            --source dist \
+            --overwrite true \
+            --content-cache-control 'no-cache' \
+            --only-show-errors \
+            --output none
+      - name: Verify deployed website
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+          base = 'https://menusnapcw2hamza01.z38.web.core.windows.net/'
+          for relative in ['index.html', 'src/main.js', 'src/config.js', 'public/config.json']:
+              with urllib.request.urlopen(base + relative, timeout=30) as response:
+                  actual = response.read()
+              if actual != Path('dist', relative).read_bytes():
+                  raise SystemExit('Deployed file verification failed: ' + relative)
+          print('Public website and Azure configuration match this deployment.')
+          PY
+      - name: Remove private build configuration
+        if: always()
+        run: rm -f "$RUNNER_TEMP/menusnap-azure-config.json"

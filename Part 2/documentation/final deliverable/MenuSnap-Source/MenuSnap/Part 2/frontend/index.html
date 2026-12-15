@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MenuSnap — menu and dish photography for independent restaurants.">
+    <meta name="theme-color" content="#faf7f2">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./src/styles/main.css">
+    <title>MenuSnap · Restaurant gallery</title>
+    <style>
+      .startup-splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: #faf7f2; color: #292b25; font-family: Arial, sans-serif; }
+      .startup-splash__content { text-align: center; padding: 2rem; }
+      .startup-splash__plate { display: block; position: relative; width: 112px; height: 112px; margin: 0 auto 30px; padding: 0; border: 1px solid #d9d5c8; border-radius: 50%; background: #fffdf8; box-shadow: 0 14px 35px #74624912, inset 0 0 0 11px #f1ede3, inset 0 0 0 12px #ded8c9; cursor: pointer; transition: transform .3s ease, box-shadow .3s ease; }
+      .startup-splash__plate:hover { transform: rotate(12deg); box-shadow: 0 18px 38px #74624922, inset 0 0 0 11px #f1ede3, inset 0 0 0 12px #ded8c9; }
+      .startup-splash__plate:active { transform: scale(.9) rotate(30deg); }
+      .startup-splash__plate:focus-visible { outline: 3px solid #a84126; outline-offset: 8px; }
+      .startup-splash__plate::after { content: ''; position: absolute; inset: -7px; border: 2px solid transparent; border-top-color: #a84126; border-right-color: #a8412630; border-radius: 50%; animation: plate-turn 1.4s linear infinite; }
+      .startup-splash__leaf { position: absolute; width: 26px; height: 38px; top: 36px; left: 43px; border-radius: 26px 2px 26px 2px; background: #778569; transform: rotate(25deg); animation: leaf-arrive .6s ease both; }
+      .startup-splash__leaf::after { content: ''; position: absolute; width: 1px; height: 25px; left: 13px; top: 9px; background: #fffdf8; transform: rotate(24deg); }
+      .startup-splash__brand { margin: 0; font: 500 clamp(38px, 7vw, 52px)/1.1 Georgia, serif; letter-spacing: -2px; }
+      .startup-splash__brand span { color: #a84126; }
+      .startup-splash__caption { margin: 14px 0 0; color: #73776b; font-size: 12px; letter-spacing: .04em; }
+      .startup-splash__dots { display: flex; justify-content: center; gap: 6px; margin-top: 25px; }
+      .startup-splash__dots i { width: 4px; height: 4px; border-radius: 50%; background: #a84126; animation: table-pulse 1s ease-in-out infinite; }
+      .startup-splash__dots i:nth-child(2) { animation-delay: .15s; }
+      .startup-splash__dots i:nth-child(3) { animation-delay: .3s; }
+      @keyframes plate-turn { to { transform: rotate(360deg); } }
+      @keyframes leaf-arrive { from { opacity: 0; transform: translateY(10px) rotate(-15deg) scale(.7); } to { opacity: 1; transform: rotate(25deg); } }
+      @keyframes table-pulse { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .startup-splash *, .startup-splash *::after { animation: none !important; transition: none !important; }
+      }
+    </style>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div id="startup-splash" class="startup-splash">
+      <div class="startup-splash__content">
+        <button class="startup-splash__plate" type="button" aria-label="Play with the plate">
+          <span class="startup-splash__leaf" aria-hidden="true"></span>
+        </button>
+        <p class="startup-splash__brand">MenuSnap<span>.</span></p>
+        <p class="startup-splash__caption" role="status">A little look. A lot of flavour.</p>
+        <div class="startup-splash__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div id="app" aria-busy="true" hidden></div>
+    <noscript><style>#startup-splash { display: none; }</style>MenuSnap needs JavaScript enabled to load its gallery.</noscript>
+  </body>
+</html>

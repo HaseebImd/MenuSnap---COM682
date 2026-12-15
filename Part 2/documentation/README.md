@@ -1,6 +1,6 @@
 # Editable Word documentation
 
-For the final PDFs, runnable source ZIP and setup instructions for another computer, open [final deliverable/README.md](final%20deliverable/README.md). The [AI handover](final%20deliverable/AI-HANDOVER.md) explains how Claude or Codex should help run the existing project.
+For the final PDFs, runnable source ZIP and setup instructions for another computer, open [final deliverable/README.md](final%20deliverable/README.md). The [setup instructions for assistants](final%20deliverable/SETUP-INSTRUCTIONS-FOR-ASSISTANTS.md) explains how Claude or Codex should help run the existing project.
 
 The README/setup guide is [../README.md](../README.md). The five supporting documents are editable Word files, suitable for later PDF export:
 

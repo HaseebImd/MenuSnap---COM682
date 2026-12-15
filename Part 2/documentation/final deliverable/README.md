@@ -1,7 +1,7 @@
 # MenuSnap final handover
 
 - **Start here:** [SETUP.md](SETUP.md) — local setup, Azure configuration, deployment and troubleshooting.
-- **For Claude/Codex:** [AI-HANDOVER.md](AI-HANDOVER.md) — instructions and a ready-to-paste prompt.
+- **For Claude/Codex:** [SETUP-INSTRUCTIONS-FOR-ASSISTANTS.md](SETUP-INSTRUCTIONS-FOR-ASSISTANTS.md) — instructions and a ready-to-paste prompt.
 - **Runnable source:** [MenuSnap-Source.zip](MenuSnap-Source.zip) — extract, then follow its root SETUP.md.
 - **Final PDFs:** [docs/](docs/), five technical documents supplied by the project owner.
 

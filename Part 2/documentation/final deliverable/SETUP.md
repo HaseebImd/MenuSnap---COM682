@@ -119,4 +119,4 @@ The existing application uses Italy North resources in `rg-menusnap-cw2`: Storag
 | Port 5173 already in use | Stop your previous server, or run `python3 -m http.server 5174 --bind 127.0.0.1 --directory frontend` and open port 5174. |
 | Blank page | Use the HTTP URL; inspect browser Console/Network without sharing signed request URLs. |
 
-For an AI assistant, start with `AI-HANDOVER.md`. Read `Part 2/README.md` and the five PDFs for implementation details, verified evidence and known limits. No production authentication, server-side antivirus or email/SMS alert notifications are claimed.
+For an AI assistant, start with `SETUP-INSTRUCTIONS-FOR-ASSISTANTS.md`. Read `Part 2/README.md` and the five PDFs for implementation details, verified evidence and known limits. No production authentication, server-side antivirus or email/SMS alert notifications are claimed.
