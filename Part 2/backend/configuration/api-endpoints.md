@@ -6,4 +6,6 @@ These URLs grant shared access and are sensitive. Keep actual values in ignored 
 
 Configure CORS on the real API endpoints for the exact development and static-site origins, methods and headers used. CORS permits browser requests; it does not authenticate a staff member. CW1's callback URL is a shared key, not per-user authorization.
 
-Mapping and URL values are not yet live: no Azure resources/workflows exist. Confirm the CW2 authentication requirements before exposing write-enabled endpoints.
+All five Consumption workflows now exist in Italy North: menusnap-iups (upload), menusnap-rai (list), menusnap-rsi (detail), menusnap-uai (update), and menusnap-dai (delete). User-observed manual tests confirmed upload 201, populated list/detail, update 200, and delete 204. Browser CORS and frontend integration remain pending.
+
+Private deployment configuration: `backend/configuration/private/azure-config.json` (ignored by Git). All five callback URLs are populated and Azure mode is active locally. Browser adapter CRUD and image display were verified against the real workflows on 15 December 2026. Do not append test restaurantId/id parameters to these base callback values. Activate only after all five are present by copying this file to `frontend/public/config.json`. Package the Azure build explicitly with `npm run package -- --config backend/configuration/private/azure-config.json`; the default package intentionally uses mock mode.

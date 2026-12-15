@@ -4,16 +4,17 @@ From `Part 2`, run `npm run package`. The dependency-free packager creates `dist
 
 For an explicit local Azure package, use `npm run package -- --config /path/to/local-config.json`. The JSON must follow `frontend/public/config.example.json` and pass `validateConfig`. Every packaged value is browser-readable; never put account credentials, Cosmos keys or Storage keys in it. Signed workflow callback URLs remain exposed to the browser under the CW1 shared-key prototype. Keep an Azure package and its config private; do not upload one as an unrestricted CI artifact.
 
-The GitHub Actions workflow in `.github/workflows/menusnap.yml` runs syntax/config checks, unit tests and packaging, then uploads a mock-mode frontend artifact. It needs no Azure credentials or third-party npm dependencies. It is prepared locally; a successful hosted run must still be recorded after the repository is pushed to GitHub.
+The GitHub Actions workflow in `.github/workflows/menusnap.yml` runs syntax/config checks, unit tests and packaging, then uploads a mock-mode frontend artifact. This CI job needs no Azure credentials or third-party npm dependencies.
 
-## Azure deployment pending
+## Azure deployment setup
 
-The current workflow provides CI and an artifact, not verified continuous deployment. Once Azure access and the target repository are available:
+The deploy job runs only on `main` pushes or manual runs from `main`, after CI passes. Pull requests only run CI. Deployments are serialized, package explicitly in Azure mode, and upload `dist/` contents to `menusnapcw2hamza01/$web` with Azure CLI. It verifies public HTML, JavaScript and config against the built files. Live configuration is never published as a GitHub artifact. This pipeline deploys the frontend; the five Logic Apps are currently managed separately in Azure Portal.
 
-1. Confirm the intended Storage account, `$web` target, deployment permissions and approved origins.
-2. Configure a restricted deployment identity and repository environment; keep credentials out of committed files.
-3. Add an explicit protected deployment job using the verified target and local/deployment runtime config strategy.
-4. Deploy the static contents of `dist/` to `$web`, then verify the real website URL, API CORS, CRUD persistence and Blob image access.
-5. Record the successful Git-triggered deployment run and its evidence for CW2.
+Repository: `HaseebImd/MenuSnap---COM682`. Configure repository Actions secrets under Settings → Secrets and variables → Actions:
 
-No Azure deployment or hosted CI run has been performed by these local files. The coursework's CI/CD requirement remains incomplete until the deployment pipeline and actual run are verified.
+- `MENUSNAP_AZURE_CONFIG`: complete JSON from ignored `backend/configuration/private/azure-config.json`. Saved using the authenticated GitHub CLI on 15 December 2026; never commit the value.
+- `AZURE_STORAGE_CONNECTION_STRING`: Storage account → Security + networking → Access keys → key1 → **Connection string**. Paste directly into the GitHub secret. Do not paste the Key field alone. This credential permits account-wide Storage access, so keep it only in Actions secrets; the workflow validates the intended account and writes only `$web`.
+
+After both secrets exist, push the workflow and record its successful Actions run. Subsequent `Part 2` changes on `main` deploy automatically. Manual deploy: Actions → MenuSnap CI and Azure deployment → Run workflow → main. Website: https://menusnapcw2hamza01.z38.web.core.windows.net/ .
+
+The user manually deployed the website and confirmed full CRUD. The new automated deployment job has not run yet; the Storage credential is still required. CI/CD evidence remains pending a successful hosted run.
