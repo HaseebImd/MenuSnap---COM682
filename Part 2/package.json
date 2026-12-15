@@ -14,6 +14,7 @@
     "check": "node scripts/check.mjs",
     "test": "node --test tests/unit/*.test.js",
     "test:browser": "node scripts/browser-tests.mjs",
-    "package": "node scripts/package-frontend.mjs"
+    "package": "node scripts/package-frontend.mjs",
+    "test:live": "node scripts/verify-live.mjs"
   }
 }

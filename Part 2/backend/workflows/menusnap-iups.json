@@ -1,0 +1,493 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.1.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "POST"
+        }
+      }
+    },
+    "actions": {
+      "ReadUpload": {
+        "type": "Scope",
+        "actions": {
+          "RestaurantId": {
+            "type": "Compose",
+            "inputs": "@trim(string(triggerFormDataValue('restaurantId')))",
+            "runAfter": {}
+          },
+          "ValidateMetadata": {
+            "type": "ParseJson",
+            "inputs": {
+              "content": "@json(triggerFormDataValue('metadata'))",
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dishName",
+                  "caption",
+                  "category",
+                  "dishCategory",
+                  "tags"
+                ],
+                "properties": {
+                  "dishName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "menu",
+                      "dish",
+                      "drink"
+                    ]
+                  },
+                  "dishCategory": {
+                    "enum": [
+                      "starter",
+                      "main",
+                      "dessert",
+                      null
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30
+                    }
+                  }
+                }
+              }
+            },
+            "runAfter": {
+              "RestaurantId": [
+                "Succeeded"
+              ]
+            }
+          },
+          "FileType": {
+            "type": "Compose",
+            "inputs": "@toLower(coalesce(triggerBody()?['$multipart']?[0]?['headers']?['Content-Type'],triggerBody()?['$multipart']?[0]?['headers']?['content-type'],''))",
+            "runAfter": {
+              "ValidateMetadata": [
+                "Succeeded"
+              ]
+            }
+          }
+        },
+        "runAfter": {}
+      },
+      "MalformedUpload": {
+        "type": "Response",
+        "kind": "Http",
+        "inputs": {
+          "statusCode": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "error": {
+              "code": "INVALID_REQUEST",
+              "message": "Provide file, restaurantId and valid JSON metadata form fields."
+            }
+          }
+        },
+        "runAfter": {
+          "ReadUpload": [
+            "Failed",
+            "TimedOut"
+          ]
+        }
+      },
+      "ValidateUpload": {
+        "type": "If",
+        "expression": "@and(not(empty(outputs('RestaurantId'))),lessOrEquals(length(outputs('RestaurantId')),100),equals(uriComponent(outputs('RestaurantId')),outputs('RestaurantId')),not(contains(outputs('RestaurantId'),'..')),not(equals(outputs('RestaurantId'),'.')))",
+        "actions": {
+          "ValidateMetadataFields": {
+            "type": "If",
+            "expression": "@and(not(empty(trim(body('ValidateMetadata')?['dishName']))),or(not(equals(body('ValidateMetadata')?['category'],'dish')),contains(createArray('starter','main','dessert'),body('ValidateMetadata')?['dishCategory'])))",
+            "actions": {
+              "ValidateMime": {
+                "type": "If",
+                "expression": "@contains(createArray('image/jpeg','image/png'),outputs('FileType'))",
+                "actions": {
+                  "ReadFile": {
+                    "type": "Scope",
+                    "actions": {
+                      "FileBase64": {
+                        "type": "Compose",
+                        "inputs": "@coalesce(triggerBody()?['$multipart']?[0]?['body']?['$content'],'')",
+                        "runAfter": {}
+                      },
+                      "FileBytes": {
+                        "type": "Compose",
+                        "inputs": "@sub(div(mul(length(outputs('FileBase64')),3),4),if(endsWith(outputs('FileBase64'),'=='),2,if(endsWith(outputs('FileBase64'),'='),1,0)))",
+                        "runAfter": {
+                          "FileBase64": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    },
+                    "runAfter": {}
+                  },
+                  "InvalidBinaryEnvelope": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 400,
+                      "headers": {
+                        "Content-Type": "application/json"
+                      },
+                      "body": {
+                        "error": {
+                          "code": "INVALID_REQUEST",
+                          "message": "Provide an image file as the first multipart field."
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "ReadFile": [
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  },
+                  "ValidateSize": {
+                    "type": "If",
+                    "expression": "@greater(outputs('FileBytes'),8388608)",
+                    "actions": {
+                      "TooLarge": {
+                        "type": "Response",
+                        "kind": "Http",
+                        "inputs": {
+                          "statusCode": 413,
+                          "headers": {
+                            "Content-Type": "application/json"
+                          },
+                          "body": {
+                            "error": {
+                              "code": "FILE_TOO_LARGE",
+                              "message": "Choose an image no larger than 8 MiB."
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "ValidateFile": {
+                          "type": "If",
+                          "expression": "@and(greater(outputs('FileBytes'),0),or(and(equals(outputs('FileType'),'image/jpeg'),startsWith(outputs('FileBase64'),'/9j/')),and(equals(outputs('FileType'),'image/png'),startsWith(outputs('FileBase64'),'iVBORw0KGgo'))))",
+                          "actions": {
+                            "PhotoId": {
+                              "type": "Compose",
+                              "inputs": "@guid()",
+                              "runAfter": {}
+                            },
+                            "UploadedAt": {
+                              "type": "Compose",
+                              "inputs": "@utcNow()",
+                              "runAfter": {
+                                "PhotoId": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "CreateBlob": {
+                              "runAfter": {
+                                "UploadedAt": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "ApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connection": {
+                                    "name": "@parameters('$connections')['azureblob']['connectionId']"
+                                  }
+                                },
+                                "method": "post",
+                                "body": "@triggerMultipartBody(0)",
+                                "headers": {
+                                  "ReadFileMetadataFromServer": true
+                                },
+                                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files",
+                                "queries": {
+                                  "folderPath": "@concat('/menu-photos/',outputs('RestaurantId'))",
+                                  "name": "@concat(outputs('PhotoId'),if(equals(outputs('FileType'),'image/png'),'.png','.jpg'))",
+                                  "queryParametersSingleEncoded": true
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              },
+                              "runtimeConfiguration": {
+                                "contentTransfer": {
+                                  "transferMode": "Chunked"
+                                }
+                              }
+                            },
+                            "BlobError": {
+                              "type": "Response",
+                              "kind": "Http",
+                              "inputs": {
+                                "statusCode": "@if(equals(outputs('CreateBlob')?['statusCode'], 429), 429, 502)",
+                                "headers": {
+                                  "Content-Type": "application/json"
+                                },
+                                "body": {
+                                  "error": {
+                                    "code": "@if(equals(outputs('CreateBlob')?['statusCode'], 429), 'THROTTLED', 'UPSTREAM_ERROR')",
+                                    "message": "Unable to save image."
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "CreateBlob": [
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            },
+                            "SavePhoto": {
+                              "runAfter": {
+                                "CreateBlob": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "ApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connection": {
+                                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                                  }
+                                },
+                                "method": "post",
+                                "body": {
+                                  "id": "@outputs('PhotoId')",
+                                  "restaurantId": "@outputs('RestaurantId')",
+                                  "userId": "assignment-staff",
+                                  "userName": "Staff demo",
+                                  "dishName": "@trim(body('ValidateMetadata')?['dishName'])",
+                                  "caption": "@body('ValidateMetadata')?['caption']",
+                                  "category": "@body('ValidateMetadata')?['category']",
+                                  "dishCategory": "@if(equals(body('ValidateMetadata')?['category'],'dish'),body('ValidateMetadata')?['dishCategory'],null)",
+                                  "tags": "@body('ValidateMetadata')?['tags']",
+                                  "fileName": "@{body('CreateBlob')?['Name']}",
+                                  "filePath": "@{body('CreateBlob')?['Path']}",
+                                  "fileLocator": "@{concat('https://menusnapcw2hamza01.blob.core.windows.net', body('CreateBlob')?['Path'])}",
+                                  "contentType": "@outputs('FileType')",
+                                  "fileSizeKB": "@div(float(outputs('FileBytes')),1024)",
+                                  "uploadedAt": "@outputs('UploadedAt')",
+                                  "updatedAt": "@outputs('UploadedAt')"
+                                },
+                                "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs",
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              }
+                            },
+                            "Response": {
+                              "type": "Response",
+                              "kind": "Http",
+                              "inputs": {
+                                "statusCode": 201,
+                                "headers": {
+                                  "Content-Type": "application/json"
+                                },
+                                "body": "@body('SavePhoto')"
+                              },
+                              "runAfter": {
+                                "SavePhoto": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "CleanupBlob": {
+                              "type": "ApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connection": {
+                                    "name": "@parameters('$connections')['azureblob']['connectionId']"
+                                  }
+                                },
+                                "method": "delete",
+                                "headers": {
+                                  "SkipDeleteIfFileNotFoundOnServer": true
+                                },
+                                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files/@{encodeURIComponent(encodeURIComponent(body('CreateBlob')?['Path']))}"
+                              },
+                              "runAfter": {
+                                "SavePhoto": [
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            },
+                            "SaveError": {
+                              "type": "Response",
+                              "kind": "Http",
+                              "inputs": {
+                                "statusCode": "@if(equals(outputs('SavePhoto')?['statusCode'],429),429,502)",
+                                "headers": {
+                                  "Content-Type": "application/json"
+                                },
+                                "body": {
+                                  "error": {
+                                    "code": "@if(equals(outputs('SavePhoto')?['statusCode'],429),'THROTTLED','UPSTREAM_ERROR')",
+                                    "message": "Unable to save photo metadata."
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "CleanupBlob": [
+                                  "Succeeded",
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "UnsupportedFile": {
+                                "type": "Response",
+                                "kind": "Http",
+                                "inputs": {
+                                  "statusCode": 415,
+                                  "headers": {
+                                    "Content-Type": "application/json"
+                                  },
+                                  "body": {
+                                    "error": {
+                                      "code": "UNSUPPORTED_MEDIA_TYPE",
+                                      "message": "Choose a valid non-empty JPEG or PNG image."
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "runAfter": {}
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "ReadFile": [
+                        "Succeeded"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {
+                    "UnsupportedMime": {
+                      "type": "Response",
+                      "kind": "Http",
+                      "inputs": {
+                        "statusCode": 415,
+                        "headers": {
+                          "Content-Type": "application/json"
+                        },
+                        "body": {
+                          "error": {
+                            "code": "UNSUPPORTED_MEDIA_TYPE",
+                            "message": "Choose a JPEG or PNG image."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "runAfter": {}
+              }
+            },
+            "else": {
+              "actions": {
+                "InvalidMetadataFields": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": 400,
+                    "headers": {
+                      "Content-Type": "application/json"
+                    },
+                    "body": {
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "Photo name and dish category are required."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "runAfter": {}
+          }
+        },
+        "else": {
+          "actions": {
+            "InvalidRestaurant": {
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 400,
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "error": {
+                    "code": "INVALID_REQUEST",
+                    "message": "A valid restaurantId is required."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "runAfter": {
+          "ReadUpload": [
+            "Succeeded"
+          ]
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "azureblob": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/azureblob",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/azureblob",
+          "connectionName": "azureblob"
+        },
+        "documentdb": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/documentdb",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/documentdb",
+          "connectionName": "documentdb"
+        }
+      }
+    }
+  }
+}

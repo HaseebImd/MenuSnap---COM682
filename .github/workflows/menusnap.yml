@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - name: Validate backend workflow definitions
+        run: python3 backend/scripts/prepare-workflow-update.py
       - run: npm test
       - run: npm run package
       - uses: actions/upload-artifact@v4

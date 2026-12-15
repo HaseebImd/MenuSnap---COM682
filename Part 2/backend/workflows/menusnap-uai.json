@@ -1,0 +1,309 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.1.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "PUT"
+        }
+      }
+    },
+    "actions": {
+      "RestaurantId": {
+        "type": "Compose",
+        "inputs": "@trim(string(coalesce(triggerOutputs()?['queries']?['restaurantId'], '')))",
+        "runAfter": {}
+      },
+      "PhotoId": {
+        "type": "Compose",
+        "inputs": "@trim(string(coalesce(triggerOutputs()?['queries']?['id'], '')))",
+        "runAfter": {
+          "RestaurantId": [
+            "Succeeded"
+          ]
+        }
+      },
+      "ValidateRequest": {
+        "type": "If",
+        "expression": "@not(and(and(not(empty(outputs('RestaurantId'))), lessOrEquals(length(outputs('RestaurantId')), 100), equals(uriComponent(outputs('RestaurantId')), outputs('RestaurantId')), not(contains(outputs('RestaurantId'), '..')), not(equals(outputs('RestaurantId'), '.'))), and(not(empty(outputs('PhotoId'))), lessOrEquals(length(outputs('PhotoId')), 255), equals(uriComponent(outputs('PhotoId')), outputs('PhotoId')), not(contains(outputs('PhotoId'), '..')), not(equals(outputs('PhotoId'), '.')))))",
+        "actions": {
+          "BadRequest": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": {
+              "statusCode": 400,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "error": {
+                  "code": "INVALID_REQUEST",
+                  "message": "A valid restaurantId and photo id are required."
+                }
+              }
+            },
+            "runAfter": {}
+          }
+        },
+        "else": {
+          "actions": {
+            "ValidateMetadata": {
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@triggerBody()",
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dishName",
+                    "caption",
+                    "category",
+                    "dishCategory",
+                    "tags"
+                  ],
+                  "properties": {
+                    "dishName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "caption": {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "menu",
+                        "dish",
+                        "drink"
+                      ]
+                    },
+                    "dishCategory": {
+                      "enum": [
+                        "starter",
+                        "main",
+                        "dessert",
+                        null
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "runAfter": {}
+            },
+            "InvalidMetadata": {
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 400,
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "error": {
+                    "code": "INVALID_METADATA",
+                    "message": "Invalid photo metadata."
+                  }
+                }
+              },
+              "runAfter": {
+                "ValidateMetadata": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            },
+            "ValidateMetadataValues": {
+              "type": "If",
+              "expression": "@and(not(empty(trim(body('ValidateMetadata')?['dishName']))), or(not(equals(body('ValidateMetadata')?['category'], 'dish')), contains(createArray('starter', 'main', 'dessert'), body('ValidateMetadata')?['dishCategory'])))",
+              "actions": {
+                "GetPhoto": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connection": {
+                        "name": "@parameters('$connections')['documentdb']['connectionId']"
+                      }
+                    },
+                    "method": "get",
+                    "headers": {
+                      "x-ms-documentdb-raw-partitionkey": "@substring(string(createArray(outputs('RestaurantId'))), 1, sub(length(string(createArray(outputs('RestaurantId')))), 2))"
+                    },
+                    "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs/@{encodeURIComponent(outputs('PhotoId'))}",
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "ReadError": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": "@if(equals(outputs('GetPhoto')?['statusCode'], 429), 429, if(equals(outputs('GetPhoto')?['statusCode'], 404), 404, 502))",
+                    "headers": {
+                      "Content-Type": "application/json"
+                    },
+                    "body": {
+                      "error": {
+                        "code": "@if(equals(outputs('GetPhoto')?['statusCode'], 429), 'THROTTLED', if(equals(outputs('GetPhoto')?['statusCode'], 404), 'NOT_FOUND', 'UPSTREAM_ERROR'))",
+                        "message": "@if(equals(outputs('GetPhoto')?['statusCode'], 429), 'Photo service is busy; try again later.', if(equals(outputs('GetPhoto')?['statusCode'], 404), 'Photo not found.', 'Unable to retrieve photo.'))"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "GetPhoto": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  }
+                },
+                "UpdatePhoto": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connection": {
+                        "name": "@parameters('$connections')['documentdb']['connectionId']"
+                      }
+                    },
+                    "method": "put",
+                    "headers": {
+                      "x-ms-documentdb-raw-partitionkey": "@substring(string(createArray(outputs('RestaurantId'))), 1, sub(length(string(createArray(outputs('RestaurantId')))), 2))"
+                    },
+                    "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs/@{encodeURIComponent(outputs('PhotoId'))}",
+                    "retryPolicy": {
+                      "type": "none"
+                    },
+                    "body": {
+                      "id": "@body('GetPhoto')?['id']",
+                      "restaurantId": "@body('GetPhoto')?['restaurantId']",
+                      "userId": "@body('GetPhoto')?['userId']",
+                      "userName": "@body('GetPhoto')?['userName']",
+                      "fileName": "@body('GetPhoto')?['fileName']",
+                      "filePath": "@body('GetPhoto')?['filePath']",
+                      "fileLocator": "@body('GetPhoto')?['fileLocator']",
+                      "contentType": "@body('GetPhoto')?['contentType']",
+                      "fileSizeKB": "@body('GetPhoto')?['fileSizeKB']",
+                      "uploadedAt": "@body('GetPhoto')?['uploadedAt']",
+                      "updatedAt": "@utcNow()",
+                      "dishName": "@trim(body('ValidateMetadata')?['dishName'])",
+                      "caption": "@trim(body('ValidateMetadata')?['caption'])",
+                      "category": "@body('ValidateMetadata')?['category']",
+                      "dishCategory": "@if(equals(body('ValidateMetadata')?['category'], 'dish'), body('ValidateMetadata')?['dishCategory'], null)",
+                      "tags": "@body('ValidateMetadata')?['tags']"
+                    }
+                  },
+                  "runAfter": {
+                    "GetPhoto": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "SuccessResponse": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": 200,
+                    "headers": {
+                      "Content-Type": "application/json"
+                    },
+                    "body": "@body('UpdatePhoto')"
+                  },
+                  "runAfter": {
+                    "UpdatePhoto": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "UpdateError": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": "@if(equals(outputs('UpdatePhoto')?['statusCode'], 429), 429, if(equals(outputs('UpdatePhoto')?['statusCode'], 404), 404, 502))",
+                    "headers": {
+                      "Content-Type": "application/json"
+                    },
+                    "body": {
+                      "error": {
+                        "code": "@if(equals(outputs('UpdatePhoto')?['statusCode'], 429), 'THROTTLED', if(equals(outputs('UpdatePhoto')?['statusCode'], 404), 'NOT_FOUND', 'UPSTREAM_ERROR'))",
+                        "message": "@if(equals(outputs('UpdatePhoto')?['statusCode'], 429), 'Photo service is busy; try again later.', if(equals(outputs('UpdatePhoto')?['statusCode'], 404), 'Photo not found.', 'Unable to update photo.'))"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "UpdatePhoto": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "InvalidMetadataValues": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 400,
+                      "headers": {
+                        "Content-Type": "application/json"
+                      },
+                      "body": {
+                        "error": {
+                          "code": "INVALID_METADATA",
+                          "message": "Provide a nonblank photo name and a dish category for dishes."
+                        }
+                      }
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "ValidateMetadata": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        },
+        "runAfter": {
+          "PhotoId": [
+            "Succeeded"
+          ]
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "documentdb": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/documentdb",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/documentdb",
+          "connectionName": "documentdb"
+        }
+      }
+    }
+  }
+}

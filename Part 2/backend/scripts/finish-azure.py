@@ -61,6 +61,24 @@ def main():
 
     resources = arm(ROOT + '/resources?api-version=2021-04-01')['value']
     save('resource-inventory.json', [{key: r.get(key) for key in ['name', 'type', 'location', 'id']} for r in resources])
+    cosmos_path = ROOT + '/providers/Microsoft.DocumentDB/databaseAccounts/menusnap-cosmos-hamza01'
+    cosmos = arm(cosmos_path + '?api-version=2024-05-15')['properties']
+    container_path = cosmos_path + '/sqlDatabases/menusnap/containers/photos'
+    container = arm(container_path + '?api-version=2024-05-15')['properties']['resource']
+    throughput = arm(container_path + '/throughputSettings/default?api-version=2024-05-15')['properties']['resource']
+    storage_path = ROOT + '/providers/Microsoft.Storage/storageAccounts/menusnapcw2hamza01'
+    storage = arm(storage_path + '?api-version=2023-05-01')['properties']
+    blob_service = arm(storage_path + '/blobServices/default?api-version=2023-05-01')['properties']
+    photo_container = arm(storage_path + '/blobServices/default/containers/menu-photos?api-version=2023-05-01')['properties']
+    settings = {
+        'cosmos': {'enableFreeTier': cosmos.get('enableFreeTier'), 'capacity': cosmos.get('capacity'),
+                   'partitionKey': container.get('partitionKey'), 'throughput': throughput.get('throughput')},
+        'storage': {key: storage.get(key) for key in
+                    ['minimumTlsVersion', 'supportsHttpsTrafficOnly', 'allowBlobPublicAccess', 'publicNetworkAccess']},
+        'blobService': {key: blob_service.get(key) for key in ['deleteRetentionPolicy', 'containerDeleteRetentionPolicy', 'isVersioningEnabled']},
+        'photoContainerPublicAccess': photo_container.get('publicAccess')}
+    save('resource-settings.json', settings)
+    print('Read current Cosmos, partition/throughput and Storage settings (no keys).')
     for name in WORKFLOWS:
         resource = ROOT + '/providers/Microsoft.Logic/workflows/' + name
         live = arm(resource + '?api-version=2019-05-01')
