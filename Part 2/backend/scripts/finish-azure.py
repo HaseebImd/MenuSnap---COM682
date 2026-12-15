@@ -101,8 +101,11 @@ def main():
     save('monitoring-alert.json', saved)
     print('Verified enabled Azure Monitor rule:', saved['name'])
     print('The rule records alerts in Azure Monitor; no email/SMS action is configured.')
+    now = dt.datetime.now(dt.timezone.utc)
+    start = now - dt.timedelta(hours=24)
+    span = start.strftime('%Y-%m-%dT%H:%M:%SZ') + '/' + now.strftime('%Y-%m-%dT%H:%M:%SZ')
     query = urllib.parse.urlencode({'api-version': '2018-01-01', 'metricnames': 'RunsFailed,RunsSucceeded',
-                                   'timespan': 'PT24H', 'interval': 'PT1H', 'aggregation': 'Total'})
+                                   'timespan': span, 'interval': 'PT1H', 'aggregation': 'Total'})
     metrics = arm(upload + '/providers/Microsoft.Insights/metrics?' + query)
     save('monitoring-metrics.json', metrics)
     summary = {}
