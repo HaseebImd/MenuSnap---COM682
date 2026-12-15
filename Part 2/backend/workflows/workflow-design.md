@@ -1,3 +1,5 @@
+> Historical design narrative. The deployed v1.1.0.0 JSON files and final API handover guide are authoritative for implemented validation, status codes and limits.
+
 # Logic Apps workflow design (Module 05 draft)
 
 Status: **Provisional logical design.** Use multipart/form-data for IUPS as an initial assumption; validate the part extraction against Lab 6 and change it if needed. The initial configurable UI-aligned file cap is 8 MiB. These are five independent HTTP-triggered Logic Apps, matching CW1; no API Management, auth service or other platform is added by this design.

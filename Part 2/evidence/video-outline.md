@@ -13,4 +13,4 @@ Prepare only after real Azure deployment and verification. The student demonstra
 
 Use Panopto where available, camera if possible, and stay within five minutes. Do not present the CW1 slide deck. Prepare safe endpoint references/screenshots without exposing signed query strings. Acknowledge AI contributions as required by the brief.
 
-Pending evidence: actual Azure resources and CRUD, refresh persistence, Blob deletion, CORS/image access, CI/CD deployment run, and useful advanced monitoring. No footage or screenshots should claim these until observed.
+Technical prerequisites are verified and recorded in the Word testing/monitoring guide and evidence/verified. A fired alert instance, email/SMS delivery and unforced fault paths are not claimed. Recording has not been performed.

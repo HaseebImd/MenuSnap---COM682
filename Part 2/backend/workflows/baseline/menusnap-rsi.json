@@ -1,0 +1,111 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "GET"
+        }
+      }
+    },
+    "actions": {
+      "ValidateRequest": {
+        "actions": {
+          "BadRequest": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": {
+              "statusCode": 400,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "error": "restaurantId and id are required"
+              }
+            }
+          }
+        },
+        "runAfter": {},
+        "else": {
+          "actions": {
+            "GetPhoto": {
+              "runAfter": {},
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                  }
+                },
+                "method": "get",
+                "headers": {
+                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['restaurantId'], '\"')"
+                },
+                "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs/@{encodeURIComponent(triggerOutputs()?['queries']?['id'])}"
+              }
+            },
+            "SuccessResponse": {
+              "runAfter": {
+                "GetPhoto": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 200,
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": "@body('GetPhoto')"
+              }
+            },
+            "ErrorResponse": {
+              "runAfter": {
+                "GetPhoto": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": "@if(equals(outputs('GetPhoto')?['statusCode'], 404), 404, 502)",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "error": "@if(equals(outputs('GetPhoto')?['statusCode'], 404), 'Photo not found', 'Unable to retrieve photo')"
+                }
+              }
+            }
+          }
+        },
+        "expression": "@or(empty(triggerOutputs()?['queries']?['restaurantId']), empty(triggerOutputs()?['queries']?['id']))",
+        "type": "If"
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "documentdb": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/documentdb",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/documentdb",
+          "connectionName": "documentdb"
+        }
+      }
+    }
+  }
+}

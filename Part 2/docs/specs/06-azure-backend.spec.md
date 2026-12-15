@@ -1,6 +1,6 @@
 # Module 06 specification: Azure backend
 
-Status: In progress — implementation baseline ready; Azure environment is not connected. This is not a claim that resources or workflows exist.
+Status: implemented and live-verified as a coursework prototype (15 December 2026). Core CRUD passed 34 live checks; the final export matched all five definitions. Exceptions remain: B5 exact-origin restriction is not implemented (native wildcard CORS), and forced throttling, multi-page volume and upstream fault recovery in B7 were not live-certified. These are disclosed limits, not silently passed criteria.
 
 ## Dependencies and boundary
 

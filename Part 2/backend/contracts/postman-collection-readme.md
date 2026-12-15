@@ -1,4 +1,4 @@
-# Running the provisional Photo API collection
+# Running the deployed Photo API collection
 
 Import `photo-api.postman_collection.json` in Postman and create a **local** environment with these variables:
 
@@ -8,6 +8,6 @@ Import `photo-api.postman_collection.json` in Postman and create a **local** env
 
 Keep the environment local and out of Git. Signed callback URLs are shared write access and must not be pasted into the collection or committed. Use only a development backend and disposable records.
 
-Run requests in order: IUPS → RSI → UAI → RAI → DAI. The create request saves its returned ID to the collection variable `photoId`; later requests use it to verify retrieval, metadata update, listing and deletion. The upload is provisional `multipart/form-data` (`file`, `restaurantId`, and JSON-string `metadata`) with the frontend's current 8 MiB cap. Compare with Lab 6 and adjust if necessary.
+Run requests in order: IUPS → RSI → UAI → RAI → DAI. The create request saves its returned ID to the collection variable `photoId`; later requests use it to verify retrieval, metadata update, listing and deletion. The verified upload is multipart/form-data with file first, restaurantId second and JSON-string metadata third. Server-side checks enforce a nonempty JPEG/PNG signature and an 8 MiB cap.
 
-No live request has been run. The local `postman` command currently fails because its Linux binary package is missing; this JSON can be imported into Postman Desktop. Repair/install the CLI before using `postman collection run` for repeatable CLI checks.
+The user verified initial CRUD in Postman Desktop. Final automated live verification used `npm run test:live` (34 checks) and actual browser form interactions; no Postman CLI run is claimed. Import the safe collection into Postman Desktop, or verify your CLI installation before running the collection.

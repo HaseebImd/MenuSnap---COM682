@@ -1,16 +1,11 @@
-# Azure prerequisites for Module 06
+# Azure access and prerequisites
 
-This checklist is for planning only. There is no Azure connection or resource configuration in this workspace yet.
+The application is deployed and verified in Azure for Students, resource group rg-menusnap-cw2, Italy North. See resource-inventory.md for the current values. Earlier statements that no resources or tooling existed are superseded.
 
-Before live provisioning, make these decisions available through the approved local Azure setup:
+Management changes require authorized access to that subscription, normally through the student's Portal/Cloud Shell session. The local Azure CLI is installed in an isolated environment but has no authenticated subscription session; a visible Chrome login is not automatically a CLI login. Never bypass university Conditional Access. Cloud Shell can use an ephemeral Bash session with no mounted Storage account. Upload scripts again if that session ends.
 
-- Lab 6 upload sample/payload/limits (to review and refine the provisional multipart request and 8 MiB cap).
-- Use CW1's Storage, Cosmos DB and Logic Apps Consumption design as the working baseline; review CW2 for any changed service/security requirement when available.
-- Which subscription to use, a region, the permitted development budget, and any existing resource group/resources to reuse.
-- Who can deploy and manage the needed resources, through an Azure CLI login or Portal session.
-- The local frontend origin and eventual static website origin for CORS.
-- Whether restaurant photos are publicly readable or need a different browser-access arrangement.
+Microsoft.Insights registration was completed for monitoring. If a fresh authorized subscription reports MissingSubscriptionRegistration, register the specific required provider and retry; do not change region/security policy to work around provisioning failures.
 
-Do not send passwords, client secrets, Cosmos keys, Storage keys or signed Logic App callback URLs in chat or commit them. Actual workflow URLs belong in ignored local config/approved secret storage. The repository's `config.example.json` stays blank.
+Application operation requires the existing Blob container, Cosmos container and two connector connections. Preserve resource names and trigger identities on update. Obtain callback URLs privately from each HTTP trigger; keep them out of source control.
 
-Current local environment check: `az` and `func` are not installed, and no Azure resources, endpoints or workflow exports are present. Postman CLI is available for later request verification. This confirms local tooling state only; it does not determine whether an Azure subscription exists in the Portal.
+The actual multipart upload contract and 8 MiB prototype cap were validated against the deployed workflows. Lab 6 and tutor-specific instructions were not supplied; do not claim that this proves exact reproduction of an unseen lab. The supplied CW2 brief was reviewed and requires Azure CRUD, Git CI/CD and useful advanced services; it does not mandate extra Functions, SQL or a new authentication service for this CW1 design.

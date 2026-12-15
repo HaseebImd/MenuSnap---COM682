@@ -1,0 +1,137 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "POST"
+        }
+      }
+    },
+    "actions": {
+      "Metadata": {
+        "runAfter": {},
+        "type": "Compose",
+        "inputs": "@json(triggerFormDataValue('metadata'))"
+      },
+      "PhotoId": {
+        "runAfter": {
+          "Metadata": [
+            "Succeeded"
+          ]
+        },
+        "type": "Compose",
+        "inputs": "@guid()"
+      },
+      "CreateBlob": {
+        "runAfter": {
+          "PhotoId": [
+            "Succeeded"
+          ]
+        },
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['azureblob']['connectionId']"
+            }
+          },
+          "method": "post",
+          "body": "@triggerMultipartBody(0)",
+          "headers": {
+            "ReadFileMetadataFromServer": true
+          },
+          "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files",
+          "queries": {
+            "folderPath": "@concat('/menu-photos/', triggerFormDataValue('restaurantId'))",
+            "name": "@concat(outputs('PhotoId'), if(equals(triggerBody()?['$multipart']?[0]?['headers']?['Content-Type'], 'image/png'), '.png', '.jpg'))",
+            "queryParametersSingleEncoded": true
+          }
+        },
+        "runtimeConfiguration": {
+          "contentTransfer": {
+            "transferMode": "Chunked"
+          }
+        }
+      },
+      "SavePhoto": {
+        "runAfter": {
+          "CreateBlob": [
+            "Succeeded"
+          ]
+        },
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['documentdb']['connectionId']"
+            }
+          },
+          "method": "post",
+          "body": {
+            "id": "@{outputs('PhotoId')}",
+            "restaurantId": "@{triggerFormDataValue('restaurantId')}",
+            "userId": "assignment-staff",
+            "userName": "Staff demo",
+            "dishName": "@{outputs('Metadata')?['dishName']}",
+            "caption": "@{outputs('Metadata')?['caption']}",
+            "category": "@{outputs('Metadata')?['category']}",
+            "dishCategory": "@outputs('Metadata')?['dishCategory']",
+            "tags": "@outputs('Metadata')?['tags']",
+            "fileName": "@{body('CreateBlob')?['Name']}",
+            "filePath": "@{body('CreateBlob')?['Path']}",
+            "fileLocator": "@{concat('https://menusnapcw2hamza01.blob.core.windows.net', body('CreateBlob')?['Path'])}",
+            "contentType": "@{triggerBody()?['$multipart']?[0]?['headers']?['Content-Type']}",
+            "fileSizeKB": "@div(float(body('CreateBlob')?['Size']), 1024)",
+            "uploadedAt": "@{utcNow()}",
+            "updatedAt": "@{utcNow()}"
+          },
+          "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs"
+        }
+      },
+      "Response": {
+        "runAfter": {
+          "SavePhoto": [
+            "Succeeded"
+          ]
+        },
+        "type": "Response",
+        "kind": "Http",
+        "inputs": {
+          "statusCode": 201,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "@body('SavePhoto')"
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "azureblob": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/azureblob",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/azureblob",
+          "connectionName": "azureblob"
+        },
+        "documentdb": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/documentdb",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/documentdb",
+          "connectionName": "documentdb"
+        }
+      }
+    }
+  }
+}

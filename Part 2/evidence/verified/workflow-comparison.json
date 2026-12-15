@@ -1,0 +1,35 @@
+{
+  "comparedAtSnapshot": "2026-12-15T17:02:17.051829+00:00",
+  "workflows": [
+    {
+      "workflow": "menusnap-iups",
+      "contentVersion": "1.1.0.0",
+      "matchesRepositoryDefinition": true,
+      "definitionSha256": "3b3b730667111a74e612de4b912a067da912c9748a1434429631419bffce7ff1"
+    },
+    {
+      "workflow": "menusnap-rai",
+      "contentVersion": "1.1.0.0",
+      "matchesRepositoryDefinition": true,
+      "definitionSha256": "fdbb7bba982aecc79a2a434ea4bd9e0ca45f11f58cf987204b3e404449b2d38d"
+    },
+    {
+      "workflow": "menusnap-rsi",
+      "contentVersion": "1.1.0.0",
+      "matchesRepositoryDefinition": true,
+      "definitionSha256": "bcdeaebd13a692ef4649bb72ea0a64591037f70a0d3032994f54a47e5efcff90"
+    },
+    {
+      "workflow": "menusnap-uai",
+      "contentVersion": "1.1.0.0",
+      "matchesRepositoryDefinition": true,
+      "definitionSha256": "27f2ee8a0046a0599455e98263b60daa3cf678ecf92b816c564cb79f75f9b471"
+    },
+    {
+      "workflow": "menusnap-dai",
+      "contentVersion": "1.1.0.0",
+      "matchesRepositoryDefinition": true,
+      "definitionSha256": "c16f89ba67f71b2614f5cc90bb72bd5a3912ef1d835c09e2d624f67a761351e4"
+    }
+  ]
+}

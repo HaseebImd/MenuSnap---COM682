@@ -1,0 +1,16 @@
+{
+  "verifiedAt": "2026-12-15T17:02:17.051829+00:00",
+  "alertEnabled": true,
+  "uploadMetricsLast24Hours": {
+    "RunsFailed": 9,
+    "RunsSucceeded": 21
+  },
+  "workflowExports": [
+    "menusnap-iups",
+    "menusnap-rai",
+    "menusnap-rsi",
+    "menusnap-uai",
+    "menusnap-dai"
+  ],
+  "notifications": "Azure Monitor portal only"
+}

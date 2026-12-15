@@ -1,11 +1,11 @@
-# Azure backend workspace
+# Azure backend
 
-The planned backend is Azure Logic Apps Consumption with Blob Storage and Cosmos DB. There is no local API server in Module 01.
+The deployed backend uses five Azure Logic Apps Consumption workflows, Blob Storage and Cosmos DB. There is no local API server.
 
-- `contracts/photo-api.md`: CW1/frontend-aligned contract with provisional multipart upload and 8 MiB cap; Lab 6/CW2 may refine them. A no-secret Postman collection is ready for later API smoke tests.
-- `workflows/workflow-design.md`: proposed five-workflow sequences and recoverable failure behavior; implementation belongs to Module 06.
-- `configuration/api-endpoints.md`: callback URL handling, CORS and credential boundaries; no real endpoints are configured.
-- `configuration/azure-prerequisites.md`: required non-secret decisions and current local Azure tooling state before Module 06.
-- `configuration/`: deployment/configuration guidance and safe examples.
+- [Final workflow definitions](workflows/): sanitized source matching deployed version 1.1.0.0.
+- [API contract](contracts/photo-api.md) and [Postman collection](contracts/photo-api.postman_collection.json).
+- [Resource inventory](configuration/resource-inventory.md) and [deployment guide](configuration/delivery.md).
+- `scripts/prepare-workflow-update.py`: validates and packages an existing-resource Cloud Shell updater.
+- `scripts/finish-azure.py`: reads current settings, exports sanitized definitions and maintains the named Monitor rule.
 
-Frontend components call the adapter in `frontend/src/services/`, not these files directly. Keep the provisional upload shape isolated so it can be revised after Lab 6/CW2 review.
+The final verification passed 34 live API checks, with real Blob/metadata cleanup, and actual public UI CRUD. Runtime callback URLs and account credentials remain outside Git. Shared callback URLs are browser-discoverable in this intentionally unauthenticated coursework prototype. See the Word handover guides under `../documentation/` for limits and operating instructions.

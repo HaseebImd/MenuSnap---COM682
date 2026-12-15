@@ -1,0 +1,69 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "GET"
+        }
+      }
+    },
+    "actions": {
+      "Query_documents_V5": {
+        "runAfter": {},
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['documentdb']['connectionId']"
+            }
+          },
+          "method": "get",
+          "path": "/v5/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/query",
+          "queries": {
+            "queryText": "SELECT * FROM c ORDER BY c.uploadedAt DESC",
+            "partitionKey": "@concat('\"', triggerOutputs()?['queries']?['restaurantId'], '\"')"
+          }
+        }
+      },
+      "Response": {
+        "runAfter": {
+          "Query_documents_V5": [
+            "Succeeded"
+          ]
+        },
+        "type": "Response",
+        "kind": "Http",
+        "inputs": {
+          "statusCode": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "@body('Query_documents_V5')?['value']"
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "documentdb": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/documentdb",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/documentdb",
+          "connectionName": "documentdb"
+        }
+      }
+    }
+  }
+}

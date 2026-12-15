@@ -1,5 +1,5 @@
-# Backend configuration — draft guidance
+# Backend configuration
 
-See [API endpoint configuration](api-endpoints.md) for callback URL handling, CORS and credential boundaries. Record actual resource names, region, container names, partition key and connection setup here in Module 06 when implemented.
+Current deployed configuration and verification are described in [resource inventory](resource-inventory.md), [endpoint configuration](api-endpoints.md) and [delivery instructions](delivery.md).
 
-Keep machine-specific or secret files in the ignored `private/` directory or an appropriate secret store. Never put Storage/Cosmos keys in frontend configuration. All files served from the frontend directory are browser-readable, even when ignored by Git.
+Keep live configuration and generated Cloud Shell bundles in ignored `private/`; never commit callback signatures, account keys or connection strings. Frontend configuration remains browser-readable even if ignored by Git. Fresh clones intentionally use mock mode until all five private callback URLs are supplied.

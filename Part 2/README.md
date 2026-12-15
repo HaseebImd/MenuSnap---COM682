@@ -1,95 +1,117 @@
 # MenuSnap CW2
 
-Start with [the complete project plan](docs/00-project-plan.md), then use the numbered [module index](docs/modules/README.md).
+MenuSnap is a deployed restaurant photo gallery built with HTML, CSS and JavaScript, Azure Storage, Azure Cosmos DB and five Azure Logic Apps Consumption workflows. Diners browse/search/filter photographs; the clearly labelled Staff demo can upload, edit and delete real Azure records. It does not implement authentication, ordering or payments.
 
-Open coursework/Azure assumptions and the files to revisit are tracked in the [change register](docs/change-register.md).
+**Live website:** https://menusnapcw2hamza01.z38.web.core.windows.net/
 
-Modules 01–04 provide the local foundation, responsive design and read-only diner gallery. Explore six local sample images, combined search/category filters and full-photo details. Staff demo now supports upload, metadata editing and confirmed deletion. Changes live in memory until page reload; Azure integration follows in later modules.
+**Verified 15 December 2026:** 30 unit tests, 34 live API checks, real public UI upload/edit/reload/delete, mobile layout at 390 × 844, enabled Azure Monitor rule and successful Git-triggered frontend deployment. All five deployed workflow definitions match the source at version `1.1.0.0`. These checks do not establish production security, load capacity or a particular assessment mark.
 
-The [visual system guide](docs/design-system.md) documents styling, reusable components, accessibility behaviour and asset provenance.
+## Documentation
+
+The five editable Word guides are in [documentation](documentation/README.md). Their Markdown sources are in [docs/handover](docs/handover/). They cover architecture/resources, APIs, deployment/CI/CD, testing/monitoring, and limitations/handover. Screenshot requests are listed in [evidence/screenshot-requests.md](evidence/screenshot-requests.md); screenshots supplement the verified machine evidence and are not fabricated.
 
 ## Run locally
 
-Prerequisites: Node.js 22 or newer, npm, and Python 3 available as `python3`. Development was checked with Node 24.15.0, npm 11.12.1 and Python 3.14.4. There are no third-party packages to install.
-
-From the project root:
+Prerequisites: Node.js 22 or newer, npm and Python 3. The application has no third-party npm dependencies. From the repository root:
 
 ```bash
 cd "Part 2"
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173>. Stop the server with Ctrl+C. The server binds to loopback only. If port 5173 is occupied, stop the conflicting process or use the manual command below with another port.
+Open http://127.0.0.1:5173 . Stop the static server with Ctrl+C. `npm run dev` creates the ignored `frontend/public/config.json` from the safe mock example only if it is missing; it preserves existing configuration. Python serves static frontend files only and is not a production API backend.
 
-`npm run dev` first creates `frontend/public/config.json` from the safe example if it is missing. It preserves existing settings. The Python server serves only `frontend/`, so backend and project documentation are outside the served root. Refresh the browser after source changes; there is no hot reload.
+### Mock mode
 
-Manual equivalent:
+A fresh clone starts with six local sample photos and session-only mock changes. Mock data resets after reload. The local image credits are in [frontend/public/images/demo/README.md](frontend/public/images/demo/README.md).
 
-```bash
-npm run setup
-python3 -m http.server 5173 --bind 127.0.0.1 --directory frontend
-```
+### Azure mode
 
-If your Python executable is named `python` or `py`, substitute that executable in the manual command. Python is a local static server, not the production backend.
+Copy `frontend/public/config.example.json` to `frontend/public/config.json`, set `mode` to `azure`, set `restaurantId` (normally `rest-demo`), and fill all five `azure.endpoints` fields with their complete Logic App callback URLs: `upload`, `list`, `detail`, `update`, `delete`. Preserve the original signed query parameters, and exclude ad hoc test `restaurantId`/`id` parameters. Never commit the real configuration. Obtain the URLs from each workflow's HTTP Request trigger in Azure Portal.
 
-## Check the scaffold
+All runtime frontend configuration is browser-readable. Shared callback URLs are discoverable by users of this prototype; ignoring a file in Git does not make a deployed URL secret. Storage account keys and Cosmos credentials must never enter frontend configuration. Staff demo and restaurant IDs are not authorization.
+
+Azure mode never silently falls back to sample data. `?restaurant=<id>` selects a restaurant context; this is query scoping, not a user identity. Unknown restaurants have empty galleries in Azure mode; the mock adapter only serves its sample restaurant.
+
+## Checks
 
 ```bash
 npm run check
-```
-
-This checks JavaScript syntax and the example configuration. It is not an end-to-end test or proof of Azure integration. Browser checks and module results are recorded in the module guide.
-
-## Configuration and services
-
-The generated `frontend/public/config.json` is ignored by Git. Its default mode is `mock`, with restaurant `rest-demo` and empty Azure endpoint fields. The example is safe to commit. Reset local settings by removing only the generated config file and running `npm run setup` again.
-
-All frontend configuration is readable by the browser: never add Storage account keys, Cosmos keys or account credentials. Future signed Logic App callback URLs are also exposed when used by a browser, even if their local configuration file is ignored by Git.
-
-The service factory in `frontend/src/services/photo-service.js` defines the shared API surface. The mock adapter now supports restaurant-scoped list/detail reads. Mock writes update only this service instance. The Azure adapter now sends real fetch requests to configured endpoints; failures never fall back to mock data. Its request behavior is tested offline; live Azure verification remains pending. Keep mock mode for the sample demo until endpoints and mode-specific copy are verified.
-
-The default restaurant is configured as `rest-demo`; `?restaurant=rest-demo` can select it explicitly. Unknown restaurant IDs display an unavailable state. Search matches all entered words across dish name, caption and tags, ignoring casing and extra whitespace, and combines with the selected category. Clear search preserves the category; Clear filters resets both.
-
-## Specification and tests
-
-Development follows the [specification workflow](docs/specs/README.md), starting with [Module 03 acceptance criteria](docs/specs/03-diner-gallery.spec.md).
-
-```bash
 npm test
 ```
 
-Run the [browser acceptance checks](tests/README.md) in a dedicated local Orca tab. They exercise the UI with normal, slow, failed and stale service responses. See the module guide for verification results. The [sample-image credits](frontend/public/images/demo/README.md) document the local assets.
+Current unit coverage includes request construction, metadata/file validation, error handling, mock behaviour and packaging. Backend definition checks are also run in GitHub CI:
 
-## Workspace layout
+```bash
+python3 backend/scripts/prepare-workflow-update.py
+```
 
-| Path | Responsibility |
+A real integration regression is explicitly opt-in:
+
+```bash
+npm run test:live
+```
+
+It needs the ignored `backend/configuration/private/azure-config.json`, using the same configuration shape as the frontend example. It creates uniquely scoped disposable fixtures, exercises server-side validation/CRUD and deletes its own records. It makes real Azure requests; do not point it at unrelated resources. Report output is ignored under `evidence/local/`.
+
+## Package and deploy
+
+```bash
+npm run package
+```
+
+This creates `dist/` in **mock mode** and excludes developer configuration. For an Azure package, supply the complete private configuration explicitly:
+
+```bash
+npm run package -- --config backend/configuration/private/azure-config.json
+```
+
+The Azure package contains browser-readable callbacks. Do not publish it as a general CI artifact or commit it. Upload the **contents** of `dist/` to Storage `$web`, preserving `index.html`, `src/` and `public/` paths.
+
+GitHub Actions checks source, validates backend definitions, runs 30 unit tests and creates a safe mock artifact. Matching changes pushed to `main` then build privately in Azure mode, deploy the static files to `$web`, and compare deployed files with the build. Pull requests run checks only. The required repository Actions secrets are `MENUSNAP_AZURE_CONFIG` and `AZURE_STORAGE_CONNECTION_STRING`; values do not belong in source control.
+
+[Verified deployment run](https://github.com/HaseebImd/MenuSnap---COM682/actions/runs/49596112218). The pipeline deploys the **frontend**; Logic Apps are updated separately through the reviewed Cloud Shell updater, not automatically by this workflow.
+
+## Azure inventory
+
+| Component | Current configuration |
 | --- | --- |
-| `frontend/index.html`, `frontend/src/` | Static page, styles, components and service adapters |
-| `frontend/public/` | Public runtime configuration and future static assets |
-| `backend/contracts/` | API definitions, Module 05 |
-| `backend/workflows/` | Sanitised Logic App exports, Module 06 |
-| `backend/configuration/` | Azure resource configuration guidance |
-| `scripts/` | Local configuration setup, syntax checks and browser test runner |
-| `tests/` | Unit tests, browser acceptance checks and verification guidance |
-| `evidence/` | Sanitised coursework evidence |
+| Subscription and region | Azure for Students; Italy North |
+| Resource group | `rg-menusnap-cw2` |
+| Storage account | `menusnapcw2hamza01`; static website `$web`; image container `menu-photos` |
+| Cosmos account | `menusnap-cosmos-hamza01`; Free Tier enabled; total throughput cap 1000 RU/s |
+| Database/container | `menusnap` / `photos`; partition `/restaurantId`; manual 400 RU/s |
+| Logic Apps | `menusnap-iups`, `menusnap-rai`, `menusnap-rsi`, `menusnap-uai`, `menusnap-dai` |
+| Monitoring | `menusnap-upload-failures`, enabled failed-upload-run metric rule; Azure Monitor portal only |
 
-There is no build/bundle step yet. Azure hosting will serve the frontend files directly, with preparation and deployment covered by later modules.
+[Resource configuration](backend/configuration/resource-inventory.md), [API contract](backend/contracts/photo-api.md), [Postman collection](backend/contracts/photo-api.postman_collection.json), [workflow definitions](backend/workflows/), and [deployment instructions](backend/configuration/delivery.md) provide supporting detail. Live settings were read from Azure, rather than inferred from the original deployment template.
 
-## Working agreement
+## Operating limits
 
-- “Proceed to first module” starts Module 01.
-- “Proceed to next module” starts the next unfinished module after the current module meets its completion checks.
-- Read the project plan and the selected module before implementing it.
-- Define the selected module's specification and acceptance criteria before coding; implement and verify against them.
-- Complete the selected module and report its validation and any remaining issues, then stop at that module boundary.
-- Update the module index and the selected module's progress notes with actual results. Do not mark planned or mocked behaviour as integrated.
-- If an earlier module needs a small correction to support the selected module, make and record it. Discuss material scope changes before implementing them.
-- Preserve the original CW1 presentation.
+- JPEG/PNG uploads up to 8 MiB. Backend checks MIME/signature/size; client additionally checks image decoding. No antivirus or full server-side image decoder is implemented.
+- Writes are unauthenticated demo operations protected only by discoverable shared callback URLs. CORS currently permits wildcard origins; CORS and partition IDs are not authentication.
+- Updates preserve immutable fields but are last-writer-wins, without ETag concurrency control.
+- Blob and Cosmos writes/deletes are separate operations. Compensation and recoverable deletion branches exist; distributed failure handling is not an atomic transaction and was not fault-injected in live tests.
+- List continuation is bounded to 100 pages and two minutes. Hitting the bound returns an error, not a partial list. Multi-page volume and real throttling were not forced during verification.
+- Monitoring has no email/SMS action group. Metrics and the enabled rule are verified; an actual alert firing/notification has not been certified.
+- Cosmos Free Tier and a throughput cap do not guarantee zero total Azure cost. Storage, Logic Apps and monitoring can consume credits. Review Azure Cost Management and remove resources only when no longer needed.
 
-The CW2 brief, rubric and lab instructions have not been supplied. This plan follows the available CW1 presentation and must be checked against those documents when received.
+## Repository layout
 
-Module workflow: every module has a specification and acceptance checks, uses multiple agents for bounded work/review, and avoids unnecessary dependencies. Staff uploads accept decodable JPEG/PNG images up to 8 MiB. Run `npm run test:browser -- --page <id> --staff` for Module 04 acceptance checks.
+| Path | Purpose |
+| --- | --- |
+| `frontend/` | Static application and public assets |
+| `backend/workflows/` | Final sanitized Logic App definitions |
+| `backend/scripts/` | Definition packaging, Cloud Shell monitoring/export tools |
+| `backend/contracts/` | API contract and safe Postman collection |
+| `backend/configuration/` | Setup, inventory and deployment guidance; ignored private config |
+| `scripts/`, `tests/` | Local setup, checks, packaging and verification |
+| `documentation/` | Editable Word handover guides |
+| `docs/` | Planning history, specifications and handover sources |
+| `evidence/` | Selected sanitized verification evidence |
 
-## Package and CI
+## Assessment and attribution
 
-Run `npm run package` to generate `dist/` with safe mock configuration. Developer runtime configuration is excluded. See [delivery instructions](backend/configuration/delivery.md) for explicit config packaging and pending Azure CD setup. GitHub Actions is configured to check/test/package on pushes and pull requests; no hosted run or cloud deployment has been verified yet.
+The supplied COM682 CW2 brief explicitly requests an individual maximum-five-minute video demonstrating the deployed CW1-based solution, CRUD, Azure resources/endpoints, Git CI/CD and useful advanced services. These technical documents support handover; the brief does not independently mandate a separate CW2 report or source ZIP. Follow any additional Blackboard submission instructions.
+
+AI assistance was used for code, tests, workflow preparation and documentation. Automated checks and observed live operations are recorded separately from assumptions and untested fault paths. The student must understand the implementation, accurately acknowledge assistance, and present their own work in accordance with the course's academic-integrity requirements. Sample image credits and Microsoft/GitHub technical references are retained in the project.

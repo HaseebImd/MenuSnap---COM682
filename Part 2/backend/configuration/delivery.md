@@ -8,7 +8,7 @@ The GitHub Actions workflow in `.github/workflows/menusnap.yml` runs syntax/conf
 
 ## Azure deployment setup
 
-The deploy job runs only on `main` pushes or manual runs from `main`, after CI passes. Pull requests only run CI. Deployments are serialized, package explicitly in Azure mode, and upload `dist/` contents to `menusnapcw2hamza01/$web` with Azure CLI. It verifies public HTML, JavaScript and config against the built files. Live configuration is never published as a GitHub artifact. This pipeline deploys the frontend; the five Logic Apps are currently managed separately in Azure Portal.
+The deploy job runs only on `main` pushes or manual runs from `main`, after CI passes. Pull requests only run CI. Deployments are serialized, package explicitly in Azure mode, and upload `dist/` contents to `menusnapcw2hamza01/$web` with Azure CLI. It verifies public HTML, JavaScript and config against the built files. Live configuration is never published as a GitHub artifact. This pipeline deploys the frontend; the five Logic Apps are managed separately with the reviewed Cloud Shell updater.
 
 Repository: `HaseebImd/MenuSnap---COM682`. Configure repository Actions secrets under Settings → Secrets and variables → Actions:
 
@@ -17,4 +17,11 @@ Repository: `HaseebImd/MenuSnap---COM682`. Configure repository Actions secrets 
 
 After both secrets exist, push the workflow and record its successful Actions run. Subsequent `Part 2` changes on `main` deploy automatically. Manual deploy: Actions → MenuSnap CI and Azure deployment → Run workflow → main. Website: https://menusnapcw2hamza01.z38.web.core.windows.net/ .
 
-The user manually deployed the website and confirmed full CRUD. The new automated deployment job has not run yet; the Storage credential is still required. CI/CD evidence remains pending a successful hosted run.
+Verified Git-triggered deployment on 15 December 2026: commit 40f620e58d3c028be1f6e04f5a8dbf810570a6bf, run https://github.com/HaseebImd/MenuSnap---COM682/actions/runs/49562947953 . Both frontend CI (30 tests) and deploy completed successfully. The deployment verified public file contents, and a separate browser check confirmed Azure mode and live RAI HTTP 200 on the public site. The user previously confirmed full CRUD on this site. Monitoring and final assessment evidence remain separate work.
+
+
+## Final verified code and handover
+
+Final backend source commit 4314b4d5fc638d8fa1c807dd412558aa7007affe passed run https://github.com/HaseebImd/MenuSnap---COM682/actions/runs/49596112218, including backend definition validation and frontend deployment. The latest Azure export matched all five workflow definitions v1.1.0.0. Acceptance passed 34 live API cases, 30 unit tests and actual public UI upload/edit/reload/delete. Monitoring is enabled and real metrics/settings were exported; no email/SMS notification or fired alert instance is claimed.
+
+The editable Word deployment and limitations guides under documentation/ provide full setup, update, export and recovery instructions. Documentation is source-controlled alongside the implementation; runtime credentials and private Azure packages remain ignored.

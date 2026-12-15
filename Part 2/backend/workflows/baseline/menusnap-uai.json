@@ -1,0 +1,230 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "PUT"
+        }
+      }
+    },
+    "actions": {
+      "ValidateRequest": {
+        "actions": {
+          "BadRequest": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": {
+              "statusCode": 400,
+              "body": {
+                "error": "restaurantId and id are required"
+              }
+            }
+          }
+        },
+        "runAfter": {},
+        "else": {
+          "actions": {
+            "ValidateMetadata": {
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@triggerBody()",
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dishName",
+                    "caption",
+                    "category",
+                    "dishCategory",
+                    "tags"
+                  ],
+                  "properties": {
+                    "dishName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "caption": {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "menu",
+                        "dish",
+                        "drink"
+                      ]
+                    },
+                    "dishCategory": {
+                      "enum": [
+                        "starter",
+                        "main",
+                        "dessert",
+                        null
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 30
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "InvalidMetadata": {
+              "runAfter": {
+                "ValidateMetadata": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 400,
+                "body": {
+                  "error": "Invalid photo metadata"
+                }
+              }
+            },
+            "GetPhoto": {
+              "runAfter": {
+                "ValidateMetadata": [
+                  "Succeeded"
+                ]
+              },
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                  }
+                },
+                "method": "get",
+                "headers": {
+                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['restaurantId'], '\"')"
+                },
+                "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs/@{encodeURIComponent(triggerOutputs()?['queries']?['id'])}"
+              }
+            },
+            "ReadError": {
+              "runAfter": {
+                "GetPhoto": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": "@if(equals(outputs('GetPhoto')?['statusCode'], 404), 404, 502)",
+                "body": {
+                  "error": "@if(equals(outputs('GetPhoto')?['statusCode'], 404), 'Photo not found', 'Unable to retrieve photo')"
+                }
+              }
+            },
+            "UpdatePhoto": {
+              "runAfter": {
+                "GetPhoto": [
+                  "Succeeded"
+                ]
+              },
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                  }
+                },
+                "method": "put",
+                "body": {
+                  "id": "@body('GetPhoto')?['id']",
+                  "restaurantId": "@body('GetPhoto')?['restaurantId']",
+                  "userId": "@body('GetPhoto')?['userId']",
+                  "userName": "@body('GetPhoto')?['userName']",
+                  "fileName": "@body('GetPhoto')?['fileName']",
+                  "filePath": "@body('GetPhoto')?['filePath']",
+                  "fileLocator": "@body('GetPhoto')?['fileLocator']",
+                  "contentType": "@body('GetPhoto')?['contentType']",
+                  "fileSizeKB": "@body('GetPhoto')?['fileSizeKB']",
+                  "uploadedAt": "@body('GetPhoto')?['uploadedAt']",
+                  "updatedAt": "@utcNow()",
+                  "dishName": "@trim(body('ValidateMetadata')?['dishName'])",
+                  "caption": "@body('ValidateMetadata')?['caption']",
+                  "category": "@body('ValidateMetadata')?['category']",
+                  "dishCategory": "@if(equals(body('ValidateMetadata')?['category'], 'dish'), body('ValidateMetadata')?['dishCategory'], null)",
+                  "tags": "@body('ValidateMetadata')?['tags']"
+                },
+                "headers": {
+                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['restaurantId'], '\"')"
+                },
+                "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('menusnap')}/colls/@{encodeURIComponent('photos')}/docs/@{encodeURIComponent(triggerOutputs()?['queries']?['id'])}"
+              }
+            },
+            "SuccessResponse": {
+              "runAfter": {
+                "UpdatePhoto": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 200,
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": "@body('UpdatePhoto')"
+              }
+            },
+            "UpdateError": {
+              "runAfter": {
+                "UpdatePhoto": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": "@if(equals(outputs('UpdatePhoto')?['statusCode'], 404), 404, 502)",
+                "body": {
+                  "error": "Unable to update photo"
+                }
+              }
+            }
+          }
+        },
+        "expression": "@or(empty(triggerOutputs()?['queries']?['restaurantId']), empty(triggerOutputs()?['queries']?['id']))",
+        "type": "If"
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "documentdb": {
+          "id": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/providers/Microsoft.Web/locations/italynorth/managedApis/documentdb",
+          "connectionId": "/subscriptions/cc00baec-25f5-4e8f-8657-76ea6e487f6e/resourceGroups/rg-menusnap-cw2/providers/Microsoft.Web/connections/documentdb",
+          "connectionName": "documentdb"
+        }
+      }
+    }
+  }
+}

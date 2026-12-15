@@ -1,30 +1,18 @@
-# Module index and progress
+# Module index and verified status
 
-Current phase: Modules 01–05 complete. Module 06 is in progress on the CW1 baseline with provisional multipart IUPS and an 8 MiB cap; Azure access is needed for live backend work.
+Technical implementation and handover documentation are complete for the disclosed coursework prototype, verified 15 December 2026. Student recording/submission remains separate.
 
-| Order | Module | Status | Dependency |
-| --- | --- | --- | --- |
-| 01 | [Project setup](01-project-setup.md) | Complete | Project plan |
-| 02 | [Design system and application shell](02-design-system-and-shell.md) | Complete | 01 |
-| 03 | [Diner gallery](03-diner-gallery.md) | Complete | 02 |
-| 04 | [Staff photo management](04-staff-photo-management.md) | Complete | 03 |
-| 05 | [API contracts and workflow design](05-api-contracts-and-workflow-design.md) | Complete | 04; revisit provisional upload details through the change register |
-| 06 | [Azure backend](06-azure-backend.md) | In progress | CW1-aligned draft; Azure access needed for implementation; Lab 6 needed to finish IUPS |
-| 07 | [Frontend and Azure integration](07-frontend-azure-integration.md) | In progress | Offline adapter coding; live checks depend on 06 |
-| 08 | [Verification and delivery](08-verification-and-delivery.md) | In progress | Local package/CI prepared; live Azure evidence pending |
+| Module | Status | Evidence |
+| --- | --- | --- |
+| 01 Project setup | Complete | Static frontend, safe configuration and checks |
+| 02 Design system/shell | Complete | Responsive UI and animated startup |
+| 03 Diner gallery | Complete | Browse, search, filters and detail |
+| 04 Staff management | Complete | Actual UI upload/edit/reload/delete |
+| 05 API/workflow contract | Complete | Final JSON, contract, Postman collection |
+| 06 Azure backend | Implemented and verified with stated limits | Five matching definitions; 34 live checks; settings read from Azure |
+| 07 Azure integration | Complete for prototype | Real public UI, persistence, Blob access and scoping |
+| 08 Verification/delivery | Technical work and documentation complete | 30 unit tests, live/UI evidence, CI/CD and Monitor; student video remains |
 
-## Execution rules
+See `../handover/` and `../../documentation/` for current guides. Specifications retain acceptance criteria and explicitly record exceptions: wildcard CORS, unauthenticated Staff demo, bounded pagination and unforced failure paths. Do not convert code review or mock checks into claims of production security or load testing.
 
-Read `../00-project-plan.md` and the selected module. Check the current files before making changes. Implement only the requested module and necessary supporting corrections.
-
-Review [`../change-register.md`](../change-register.md) at module start and update it when an assumption is confirmed or changed.
-
-Use statuses `Not started`, `In progress`, `Blocked` and `Complete`. Record an actual dependency gap when blocked; continue independent work within the requested module where possible. Never claim cloud integration based on a mock response.
-
-On completion, update this table and the module's progress notes with changed paths, checks performed, results, open issues and the next module. Report a concise handoff and wait for the user's next instruction.
-
-## Planning validation
-
-- All eight module guides exist and link from this index.
-- Each guide defines dependencies, work, completion checks and a progress section.
-- Local scaffolding, the visual shell, session-only staff CRUD and Module 05 API/workflow contract are complete. Module 06 has a specification and readiness plan; cloud provisioning and live tests remain pending.
+The original module-by-module planning rules remain historical process guidance; final source and verified evidence take precedence over old progress assumptions.
