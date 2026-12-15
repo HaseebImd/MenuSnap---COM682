@@ -17,3 +17,6 @@ backend/configuration/private/
 # Temporary verification output; deliberately selected evidence may be tracked
 evidence/local/
 tests/results/
+
+# Local extraction of the distributed source archive
+documentation/final deliverable/MenuSnap-Source/
